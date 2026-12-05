@@ -2,7 +2,7 @@
 title: "Exporting Video"
 icon: "📼"
 created: 2025-09-30
-updated: 2025-10-30
+updated: 2026-12-06
 ---
 
 # Exporting Video
@@ -27,6 +27,10 @@ This controls what fraction of each frame the sensor is exposed for. *Very Fast*
 ### Motion Quality
 
 Use this to control how many sub-frames are rendered for every final output frame. This will greatly affect how long it takes to render your project, so you can set this to *Low* when previewing an export to save a lot of time.
+
+## Audio
+
+Tick *Include Audio* in the Encoding tab to record the game's sound into the video. Export from a playing scene, since only play mode makes sound; the game runs on the export's clock and the speakers are quiet while it renders. It isn't available as a network client or with other players connected.
 
 ## Image Sequence / Atlas
 

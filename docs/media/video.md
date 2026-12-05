@@ -2,7 +2,7 @@
 title: "Video"
 icon: "🎥"
 created: 2026-04-22
-updated: 2026-04-22
+updated: 2026-12-06
 ---
 
 # Video
@@ -56,6 +56,10 @@ Encodes a sequence of RGBA frames into a video file. Used internally by the scre
 | WebP | .webp | Animated WebP, supports transparency |
 
 WebM supports transparency. The `EncodingPreset` on `VideoWriter.Config` controls speed vs quality: `Fast` for real-time recording, `Balanced` for general use, `Quality` for offline export.
+
+Set `GameAudio` on the config to record the game's sound alongside the frames you add. While the writer is open the game clock holds until the first frame, then steps `1 / (FrameRate × TicksPerFrame)` seconds per engine frame instead of following real time, and the speakers are silent. Add frames at a steady `FrameRate`. If each frame is several engine frames, such as sub-frames blended for motion blur, set `TicksPerFrame` to match.
+
+Only one writer can record game audio at a time. It's refused as a client in a network session, with other players connected, or when the output device's mix isn't stereo at 4 bytes a sample.
 
 `VideoWriter` is editor-only and is created through `EditorUtility.CreateVideoWriter()` (in the `Editor` namespace); its constructor is internal.
 
