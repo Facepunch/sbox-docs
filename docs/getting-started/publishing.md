@@ -19,7 +19,7 @@ You'll find the option in **Project Settings > Publishing**, and in the **Review
 
 These are included automatically, along with everything they reference directly or indirectly:
 
-* Scenes configured in Game Setup (startup, map startup, dedicated server and system scenes)
+* Scenes configured in Game Setup (the startup scenes and [system scene](/scene/scenes/system-scenes.md))
 * Assets referenced by your project settings
 * Everything in the `Resources/` folder
 * Anything matching your **Resource Files** rules

@@ -25,7 +25,7 @@ A load takes a **target**, which can be any of:
 :::warning
 The old way of working relied on games providing a `MapStartupScene`, which was expected to interpret `LaunchArguments.Map`, such as with a `MapInstance` configured to `UseMapFromLaunch`. This will be removed in the future.
 
-Going forward, the engine loads all scene and map types directly into the scene in the same way. Games should use a System Scene (a scene additively loaded into every scene) for level-agnostic gameplay logic.
+Going forward, the engine loads all scene and map types directly into the scene in the same way. Games should use a [System Scene](/scene/scenes/system-scenes.md) (a scene additively loaded into every scene) for level-agnostic gameplay logic.
 :::
 
 

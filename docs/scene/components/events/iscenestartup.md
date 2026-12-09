@@ -77,20 +77,6 @@ public sealed class MyGameManager : GameObjectSystem<MyGameManager>, ISceneStart
 
 	void ISceneStartup.OnHostInitialize()
 	{
-		//
-		// We don't have a menu, but if we did we could put something in the menu
-		// scenes that we'd now be able to detect, and skip doing the stuff below.
-		//
-
-		//
-		// Spawn the engine scene.
-		// This scene is sent to clients when they join.
-		//
-		var slo = new SceneLoadOptions();
-		slo.IsAdditive = true;
-		slo.SetScene( "scenes/engine.scene" );
-		Scene.Load( slo );
-
 		// If we're not hosting a lobby, start hosting one
 		// so that people can join this game.
 		Networking.CreateLobby();

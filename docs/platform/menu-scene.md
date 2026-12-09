@@ -17,7 +17,7 @@ Make a scene for your menu, then pick it in **Project Settings > Game Setup > Me
 
 ![](./images/menu-scene-settings.png)
 
-It's just a scene. Put whatever you want in it - a camera, some props, a `ScreenPanel` with your UI. Your System Scene is loaded into it too, like any other scene.
+It's just a scene. Put whatever you want in it - a camera, some props, a `ScreenPanel` with your UI. Your [System Scene](/scene/scenes/system-scenes.md) is loaded into it too, like any other scene.
 
 ## Starting the game
 

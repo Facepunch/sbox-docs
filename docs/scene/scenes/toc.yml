@@ -1,5 +1,7 @@
 items:
 - name: Loading & Changing Scene
   href: loading.md
+- name: System Scene
+  href: system-scenes.md
 - name: Scene Metadata
   href: scene-metadata.md
