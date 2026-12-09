@@ -1,11 +1,11 @@
 ---
-title: "Maps"
+title: "Hammer Maps"
 icon: "🗺️"
 created: 2026-04-11
 updated: 2026-12-09
 ---
 
-# Maps
+# Hammer Maps
 
 Loading maps, map entities, and how maps interact with networking.
 

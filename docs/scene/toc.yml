@@ -5,7 +5,7 @@ items:
   href: gameobject.md
 - name: GameObjectSystem
   href: gameobjectsystem.md
-- name: Maps
+- name: Hammer Maps
   href: maps/
 - name: Prefabs
   href: prefabs/
