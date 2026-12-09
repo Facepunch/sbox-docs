@@ -2,16 +2,16 @@
 title: "Maps"
 icon: "🗺️"
 created: 2026-04-11
-updated: 2026-08-03
+updated: 2026-12-09
 ---
 
 # Maps
 
 Loading maps, map entities, and how maps interact with networking.
 
-## [Loading Maps](/scene/maps/loading-maps.md)
+## [Loading Maps](/scene/scenes/loading.md)
 
-The `MapInstance` component, setting the map, and reacting to load state.
+Loading and changing maps, and the `MapInstance` component for legacy maps.
 
 ## [Map Entities](/scene/maps/map-entities.md)
 

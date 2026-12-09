@@ -2,7 +2,7 @@
 title: "Scenes"
 icon: "🌍"
 created: 2023-10-26
-updated: 2025-06-15
+updated: 2026-12-09
 ---
 
 # Scenes
@@ -13,21 +13,7 @@ A scene is a collection of [GameObjects](/scene/gameobject.md).
 
 To get the current scene you can use the `Scene` accessor on any GameObject, Component, or Panel. You can also access it via the static `Game.ActiveScene`.
 
-# Loading a New Scene
-
-To load a new Scene, you can do any of the following:
-
-```csharp
-// Replaces the current scene with the specified scene
-Scene.Load( myNewScene );
-Scene.LoadFromFile( "scenes/minimal.scene" );
-
-// Additively loads the specified scene on top of the current scene
-var load = new SceneLoadOptions();
-load.SetScene( myNewScene );
-load.IsAdditive = true;
-Scene.Load( load );
-```
+To load or change scene, see [Loading Maps](/scene/scenes/loading.md).
 
 # Directory
 

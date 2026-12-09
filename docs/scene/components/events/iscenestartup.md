@@ -2,17 +2,19 @@
 title: "ISceneStartup"
 icon: "🚪"
 created: 2024-09-27
-updated: 2024-09-27
+updated: 2026-12-09
 ---
 
 # ISceneStartup
 
-This event interface allows you to listen to Scene startup events. These events are run in three places:
+This event interface allows you to listen to Scene startup events. These events run on every scene change, including:
 
 
 1. In editor, when pressing play
-2. In game, when loading a game
+2. In game, when loading a game or changing scene
 3. In game, when joining a server
+
+The host events only run on the host.
 
 
 ```csharp

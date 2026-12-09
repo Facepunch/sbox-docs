@@ -2,7 +2,7 @@
 title: "Component Methods"
 icon: "👷"
 created: 2023-12-28
-updated: 2026-08-03
+updated: 2026-12-09
 ---
 
 # Component Methods
@@ -41,9 +41,23 @@ protected override async Task OnLoad( LoadingContext context )
 }
 ```
 
+## Failing a Load
+
+Throw `SceneLoadException` from `OnLoad` when the game can't be played without what it was loading. The load fails, and in a game that means leaving with its message.
+
+```csharp
+protected override async Task OnLoad( LoadingContext context )
+{
+	context.Title = "Generating Level..";
+
+	if ( !await GenerateLevel() )
+		throw new SceneLoadException( "Couldn't generate the level" );
+}
+```
+
 
 :::info
-Internally this is where the Map component downloads and loads the map.
+Internally this is where `MapInstance` downloads and loads the map, and throws `SceneLoadException` if it fails.
 
 :::
 
