@@ -2,25 +2,33 @@
 title: "Variables"
 icon: "💾"
 created: 2025-08-20
-updated: 2025-08-20
+updated: 2026-12-15
 ---
 
 # Variables
 
-Variables are useful for making your Graph easier to follow and understand, while also giving the option to expose certain values to the Material Editor and Code.
+Use a named constant to let each material set its own value. Enable **Is Attribute** when you want to set that value from C# for a single draw.
 
-# Constants
+## Constants
 
-Any Constant nodes created within a Shader will be compiled as constant values in shader code. These values cannot be changed
+Add a node from **Constants**. If you leave **Name** empty, the compiler uses the value from the graph wherever the node is connected.
 
-![](./images/constants.png)
+![The Constants menu in Shader Graph](./images/constants.png)
 
-# Variables
+## Expose a material setting
 
-Any Constant nodes that are given a name are automatically exposed in the Material Editor. these values can be customized when creating a Material from the Shader.
+Give a **Float** node a name such as `Intensity`. Connect it to the part of the graph you want to control. In this example, the graph multiplies the texture coordinates by `Intensity` to change the tiling.
 
-![Giving a Float constant the name "Intensity"](./images/giving-a-float-constant-the-name-intensity.png)
+![A Float named Intensity connected to a Multiply node](./images/giving-a-float-constant-the-name-intensity.png)
 
-![How the Variable appears in the Material Editor](./images/how-the-variable-appears-in-the-material-editor.png)
+You can also choose where the control appears. Set **UI → Group → Name** to `Glow` on a Float that controls emission, then save the graph. Select a material using that shader and expand **Glow** on the Inspector's **Properties** tab.
 
-If a Constant has "Is Attribute" set to true, then the value will not be exposed in the Material Editor and will instead be accessible via `RenderAttributes` in code.
+![The Intensity slider in the Glow group of a material using the generated shader](./images/how-the-variable-appears-in-the-material-editor.png)
+
+## Set a value from code
+
+Enable **Is Attribute** on the named node. The value now comes from [render attributes](/rendering/shaders/attributes-and-variables.md) and the material control disappears. For a `ModelRenderer` using the graph, set the value by name.
+
+```csharp
+renderer.Attributes.Set( "Intensity", 0.75f );
+```

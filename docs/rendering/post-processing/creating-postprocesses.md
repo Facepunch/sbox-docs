@@ -1,115 +1,74 @@
 ---
-title: "Creating PostProcesses"
+title: "Creating a Post-Processing Effect"
 icon: "🔧"
 created: 2024-05-08
-updated: 2026-08-02
+updated: 2026-12-15
 ---
 
-# Creating PostProcesses
+# Creating a Post-Processing Effect
 
-# The Component
+A custom post-processing effect has two parts. A Slang shader computes the color of each pixel. A C# component supplies settings and schedules the draw on a camera.
 
-To make a post process shader you should derive from `BasePostProcess<T>`. This makes it easier to make a component that will be able to blend from multiple others.
+## Write the shader
+
+Create a **Post Process Shader** at `Assets/shaders/postprocess/brightness.shader`. The engine supplies the full-screen geometry and calls `Shade` once per pixel.
+
+```slang
+import sbox.post.v1;
+
+public struct Brightness : IPostProcess
+{
+    float Gain = 1;
+
+    public float4 Shade( PostInput i )
+    {
+        float4 scene = i.Scene( i.Uv );
+        return float4( scene.rgb * Gain, scene.a );
+    }
+}
+```
+
+`Gain` is a draw attribute. A value of 1 leaves the image alone, 0.5 halves the RGB values and 2 doubles them. The shader preserves the scene's alpha.
+
+| `PostInput` member | What you get |
+| --- | --- |
+| `i.Uv` | Coordinates across the full-screen quad, from 0 to 1. |
+| `i.Position.xy` | Position in pixels in the render target. |
+| `i.Scene( uv )` | Scene color and alpha at the given UV. |
+| `i.SceneColor( uv )` | Scene RGB with bilinear filtering and clamped edges. |
+| `i.Depth( uv )` | View depth in world units. |
+| `i.WorldPosition( uv )` | World position reconstructed from the depth buffer. |
+
+## Add a component
+
+Create `BrightnessEffect.cs` in your project's `Code` folder.
 
 ```csharp
-public sealed class MyBrightnessEffect : BasePostProcess<MyBrightnessEffect>
+using Sandbox;
+using Sandbox.Rendering;
+
+public sealed class BrightnessEffect : BasePostProcess<BrightnessEffect>
 {
-	[Property, Range( -1, 1 )]
-	public float Brightness{ get; set; } = 0.0f;
+    [Property, Range( -1, 1 )]
+    public float Brightness { get; set; }
 
-	public override void Render()
-	{
-		float brightness = GetWeighted( x => x.Brightness );
-		if ( brightness.AlmostEqual( 0.0f ) ) return;
+    private static readonly Material Effect =
+        Material.FromShader( "shaders/postprocess/brightness.shader" );
 
-		Attributes.Set( "brightness", 1 + brightness );
-
-		var shader = Material.FromShader( "shaders/postprocess/brightness.shader" );
-		var blit = BlitMode.WithBackbuffer( shader, Stage.AfterPostProcess, 200, false );
-		Blit( blit, "Brightness" );
-	}
-}
-```
-
-
-There are a few things here that might need more detail.
-
-### GetWeighted
-
-This method gets a weighted value from all of the volumes we might be in. So instead of using Intensity from the component itself, we get it from this method.. which will look at all the active volumes and give us a blended, weighted value according to where the Camera is.
-
-### Blit
-
-This method will create a CommandList, which will later be executed when rendering. You can specify the render stage and the order.
-
-You can also specify whether your effect needs the backbuffer or not. If you do, it'll be passed to your shader using the name `ColorBuffer`.
-
-## Shader
-
-Here's a very basic shader that will let the component change the brightness.
-
-```cpp
-MODES 
-{
-    Forward();
-}
-
-COMMON
-{
-    #include "postprocess/shared.hlsl"
-}
-
-struct VertexInput
-{
-    float3 vPositionOs  : POSITION < Semantic( PosXyz ); >;
-    float2 vTexCoord    : TEXCOORD0 < Semantic( LowPrecisionUv ); >;
-};
-
-struct PixelInput
-{
-    float2 vTexCoord : TEXCOORD0;
-
-	// VS only
-	#if ( PROGRAM == VFX_PROGRAM_VS )
-		float4 vPositionPs		: SV_Position;
-	#endif
-
-	// PS only
-	#if ( ( PROGRAM == VFX_PROGRAM_PS ) )
-		float4 vPositionSs		: SV_Position;
-	#endif
-};
-
-VS
-{
-    PixelInput MainVs( VertexInput i )
+    public override void Render()
     {
-        PixelInput o;
-        
-        o.vPositionPs = float4( i.vPositionOs.xy, 0.0f, 1.0f );
-        o.vTexCoord = i.vTexCoord;
-        
-        return o;
-    }
-}
+        float brightness = GetWeighted( x => x.Brightness );
+        if ( brightness.AlmostEqual( 0.0f ) ) return;
 
-PS
-{
-    #include "postprocess/common.hlsl"
-    #include "postprocess/functions.hlsl"
-    #include "procedural.hlsl"
-
-    Texture2D colorBuffer < Attribute( "ColorBuffer" ); SrgbRead( true ); >;
-
-    float g_flBrightness < Attribute ( "brightness" ); >;
-
-    float4 MainPs( PixelInput i ) : SV_Target0
-    {
-        float4 color = colorBuffer.SampleLevel( g_sBilinearMirror, i.vTexCoord.xy, 0 );
-
-        color.rgb *= g_flBrightness;
-
-        return color;
+        Attributes.Set( "Gain", 1.0f + brightness );
+        var pass = BlitMode.WithBackbuffer( Effect, Stage.AfterPostProcess, 200 );
+        Blit( pass, "Brightness" );
     }
 }
 ```
+
+Add **Brightness Effect** to a camera with post-processing enabled. Set **Brightness** to `-0.5` and the image should darken. At zero, the component skips the draw and the frame copy.
+
+`GetWeighted` blends settings from the camera and active [post-process volumes](/rendering/post-processing/postprocessvolume.md). Set the shader's fields each time `Render` runs, since the component clears its attributes before building the effect.
+
+`WithBackbuffer` copies the current image into `ColorBuffer` for `Scene` and `SceneColor`. The stage determines when the draw runs. Within a stage, lower order values run first. For an effect that doesn't sample the camera image, use `BlitMode.Simple` to skip the copy.

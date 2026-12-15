@@ -2,88 +2,61 @@
 title: "Command Lists"
 icon: "📋"
 created: 2024-12-08
-updated: 2026-09-28
+updated: 2026-12-15
 ---
 
 # Command Lists
 
-Command Lists are deferred commands to execute on the renderer on certain rendering stage, this replaces the previous `RenderHook` system
+A `Sandbox.Rendering.CommandList` records commands for the renderer to replay in order. Attach it to a camera to run those commands each frame at a chosen `Stage`.
+
+## Draw a full-screen effect
+
+This component uses the [brightness shader](/rendering/post-processing/creating-postprocesses.md) directly. Put it on the same GameObject as a camera. The list captures the current frame, sets `Gain` and draws the result at half brightness.
 
 ```csharp
-public enum Stage
+using Sandbox;
+using Sandbox.Rendering;
+
+public sealed class DimCamera : Component
 {
-	AfterDepthPrepass = 1000,
-	AfterOpaque = 2000,
-	AfterSkybox = 3000,
-	AfterTransparent = 4000,
-	AfterViewmodel = 5000,
-	EarlyUI = 5500,
-	BeforePostProcess = 6000,
-	Tonemapping = 6500,
-	AfterPostProcess = 7000,
-	UI = 7500,
-	AfterUI = 8000,
+    [RequireComponent] public CameraComponent Camera { get; set; }
+    private CommandList commands;
+
+    protected override void OnEnabled()
+    {
+        var effect = Material.FromShader( "shaders/postprocess/brightness.shader" );
+        commands = new CommandList( "Dim Camera" );
+        commands.Attributes.GrabFrameTexture( "ColorBuffer" );
+        commands.Attributes.Set( "Gain", 0.5f );
+        commands.Blit( effect );
+
+        Camera.AddCommandList( commands, Stage.AfterPostProcess );
+    }
+
+    protected override void OnDisabled()
+    {
+        Camera.RemoveCommandList( commands );
+        commands = null;
+    }
 }
 ```
 
-You can attach a Command List to a Camera, each command that you add to the command list will be executed in sequence, and will execute for any camera that depends on it ( Editor Viewport will inherit from main camera, etc )
+The frame copy happens when the list runs, so the shader sees the latest image. The value `0.5f` was recorded when you built the list. To change recorded commands, call `Reset()` on the list and record the new commands. Remove the list when you're finished to stop it running.
 
-```csharp
-	protected override void OnEnabled()
-	{
-		commands = new Rendering.CommandList( "AmbientOcclusion" );
-  
-        // Build your commands here eg
-        commands.Attributes.Set("Foo", 1.0f);
-        
-		Camera.AddCommandList( commands, Rendering.Stage.AfterDepthPrepass );
-	}
-```
+## Choose a stage
 
-And to remove it
+| Stage | When to use it |
+| --- | --- |
+| `AfterDepthPrepass` | Work that needs the scene depth early. |
+| `AfterOpaque`, `AfterSkybox`, `AfterTransparent`, `AfterViewmodel` | Draw after a particular part of the scene. |
+| `BeforePostProcess` | Include your draw in the camera's post-processing. |
+| `Tonemapping` | Run a tonemapping pass. |
+| `EarlyUI` | Draw screen UI that should receive effects scheduled at `AfterPostProcess`. |
+| `AfterPostProcess` | Draw over the processed scene before regular UI. |
+| `UI`, `AfterUI` | Draw with the screen UI or over it. |
 
-```csharp
-protected override void OnDisabled()
-{
-    Camera.RemoveCommandList( commands );
-    commands = null;
-}
-```
+Pass an optional third argument to `AddCommandList` to order lists within the same stage. Lower numbers run first. Equal values keep registration order.
 
-See [Attributes and Variables](/rendering/shaders/attributes-and-variables.md) for an example of using a Command List
+## Profile part of a list
 
-# GPU Profiling Scopes
-
-Command lists on their own already appear in GPU profiling (tools like RenderDoc, or GPU profiler in `overlay_gpu`), but you can also create your own custom scopes inside that command list, which will calculate timings for everything happening in that scope. This is how you can declare a new profiling scope and add code within it:
-
-```csharp
-static readonly ProfilingSampler MyProfilingScope = new( "My Profiling Scope" );
-
-// later in the actual command list code:
-using ( _commandList.ProfileScope( MyProfilingScope ) )
-{
-    // do something here...
-}
-```
-
-Profiling also supports nested scopes.
-
-```csharp
-// This scope will appear in profiling like this:
-//
-// PARENT SCOPE
-//	- NESTED SCOPE A
-//	- NESTED SCOPE B
-using ( _commandList.ProfileScope( ParentScope ) ) 
-{
-	using ( _commandList.ProfileScope( NestedScopeA ) )
-	{
-		// something here...
-	}
-
-	using ( _commandList.ProfileScope( NestedScopeB ) ) 
-	{
-		// something here....
-	}
-}
-```
+The list name appears in the GPU profiler. For a more detailed breakdown, create a `ProfilingSampler` once and wrap the commands you want to measure in `using ( commands.ProfileScope( sampler ) )`. You can nest scopes.

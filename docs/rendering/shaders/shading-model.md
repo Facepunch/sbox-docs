@@ -1,110 +1,79 @@
 ---
-title: "Shading Model"
-icon: "🔦"
+title: "Custom Lighting"
+icon: "💡"
 created: 2024-12-08
-updated: 2026-09-03
+updated: 2026-12-15
 ---
 
-# Shading Model
+# Custom Lighting
 
-Shading Models are what process how a model is lit, this is typically the final step and output of your shader.
+Most surfaces only need [Evaluate](/rendering/shaders/material.md). If you want to change how light interacts with a surface, choose a hook based on when your code should run.
 
-Consumes your [Material](/rendering/shaders/material.md) and shades the output with lighting, atmospheric, and deals with everything needed to show specific stages of rendering if [Debug Views](/rendering/shaders/modes.md) are enabled.
+## Add light through a thin surface
 
-The traditional flow of a lit shader is `Input Interpolants > Material Definition > Output Shading Model`
+Use `Light` to add a contribution for each light. This two-sided sheet gets a warm glow when a light shines through its back. The engine still computes the usual lighting on the front.
 
-## ShadingModelStandard
+```slang
+import sbox.surface.v1;
 
-The default Source 2 Lighting.
-
-```csharp
-float4 MainPs(PixelInput i)  : SV_Target0
+[TwoSided]
+public struct Paper : ISurface
 {
-   Material m = Material::Init( i );
-   return ShadingModelStandard::Shade( m );
-}
-```
+    [Group( "Paper" ), Range( 0, 1 )] float Glow = 0.4;
 
-### float4 ShadingModelStandard::Shade( Material m )
-
-* Consumes the material set from `m` and does the standard lighting from it.
-
-  Returns the final output of the shader in a `float4`
-
-## Custom Shading Model Example
-
-The default Shading Model should have everything you need, but if your game has a custom art style you can try to implement your own Shading Model with ease.
-
-When implementing your own Shading Model, the best practice is to segment it by **Direct/Indirect** and each of these again in **Specular/Diffuse** lighting.
-
-This is an example of a simple toon shader:
-
-```csharp
-class ShadingModelToon
-{
-    static float4 Shade( Material m )
+    public void Evaluate( SurfaceInput i, inout SurfaceOutput o )
     {
-        float4 color = 0;
-        
-        // Direct Lighting
-        for( uint i = 0; i < Light::Count( m.ScreenPosition ); i++ )
-        {
-            Light l = Light::From( m.WorldPosition, m.ScreenPosition, i );
-            ...
-            
-            float3 diffuse = /* */
-            float3 specular = /* */
-            
-            color += diffuse + specular;
-        }
-        
-        // Indirect Lighting
-        {
-            float3 diffuse = 0;
-            {
-                diffuse = /* ambient light */
-                diffuse *= min( m.AmbientOcclusion, ScreenSpaceAmbientOcclusion::Sample( m.ScreenPosition ) );
-            }
-            
-            float3 specular = 0;
-            {
-                specular = /* envmap */
-                specular += /* toon fresnel */
-            }
-            
-            color += diffuse + specular;
-        }
-        
-        if( DepthNormals::WantsDepthNormals() )
-            return DepthNormals::Output( m.Normal, m.Roughness, color.a );
+        o.Albedo = float3( 0.9, 0.7, 0.4 );
+    }
 
-        if( ToolsVis::WantsToolsVis() )
-        {
-            // See below - build a ToolsVis from your lighting terms and let it
-            // draw whichever debug view the editor has selected.
-        }
-
-        // Composite atmospherics after lighting
-        color.rgb = Fog::Apply( m.WorldPosition, m.ScreenPosition.xy, color.rgb );
-        
-        return color;
+    public float3 Light( SurfaceOutput o, SurfaceInput i, LightSample light )
+    {
+        float back = saturate( -dot( o.Normal, light.Direction ) );
+        return o.Albedo * light.Color * (Glow * back * light.Attenuation * light.Visibility);
     }
 }
 ```
 
-### Supporting Debug Views
+`light.Direction` points towards the light. `Attenuation` accounts for distance and cone falloff, and `Visibility` is 1 when the light is unshadowed. Multiply by both to avoid adding light outside its reach or through a shadow.
 
-`ToolsVis::WantsToolsVis()` tells you the editor is asking for a debug view rather than the normal image. To support them, initialize a `ToolsVis` with your lighting terms and call the `Handle*` methods for the ones you care about:
+For an effect driven only by the sun, use the same signature with the name `SunLight`. Choose one of `Light` and `SunLight` since `Light` already includes the sun.
 
-```csharp
-ToolsVis vis = ToolsVis::Init( color, diffuse, specular, indirectDiffuse, indirectSpecular, transmissive );
+## Work with the lit pixel
 
-vis.HandleAlbedo( color, m.Albedo );
-vis.HandleNormalWs( color, m.Normal );
-vis.HandleRoughness( color, float2( m.Roughness, m.Roughness ) );
-// ...and so on for the views you want to support
+Use `public float4 Composite( float4 shaded, SurfaceOutput o, SurfaceInput i )` to change the lit color in forward passes. Return a `float4` with the final alpha. For example, mix `shaded.rgb` with a scene sample for refraction. Depth passes skip this hook.
 
-return color;
+## Control the full result
+
+`Shade` replaces the usual forward shading. Call `Evaluate` to get the same material properties used in depth passes. Apply decals, ask the engine for lighting, combine the result and apply fog. This example adds a narrow environment reflection over a rough base.
+
+```slang
+import sbox.surface.v1;
+
+public struct Varnish : ISurface
+{
+    [Group( "Coat" ), Range( 0, 1 )] float Strength = 0.04;
+
+    public void Evaluate( SurfaceInput i, inout SurfaceOutput o )
+    {
+        o.Albedo = float3( 0.3, 0.08, 0.03 );
+        o.Roughness = 0.6;
+    }
+
+    public float4 Shade<L : ISurfaceLighting>( SurfaceInput i, L lighting, inout SurfaceOutput o )
+    {
+        Evaluate( i, o );
+        o = lighting.ApplyDecals( o );
+        SurfaceLight light = lighting.LightMaterial( o );
+        float3 color = light.Color( o ) + Strength * lighting.Environment( o.Normal, 0.02 );
+
+        if ( lighting.FogEnabled() )
+            color = lighting.VolumetricFog( lighting.Fog( color ) );
+
+        return float4( color, o.Opacity );
+    }
+}
 ```
 
-`ShadingModelStandard` wires up every one of these in its own `DoToolsVis`, so [shadingmodel.hlsl](https://github.com/Facepunch/sbox-public/blob/master/game/core/shaders/common/shadingmodel.hlsl) is the reference to copy from. Note `DoToolsVis` itself takes the `LightingTerms_t` that `ShadingModelStandard::Shade` fills in from the built-in lighting path, so it isn't directly reusable from your own shading model.
+For a material with independently lit layers, `ShadeLayers<L : ILayerLighting>` returns a `float3` and leaves fog to the engine. Each call to `lighting.Light( layer )` runs the light loop again.
+
+Use either `Shade` or `ShadeLayers` on a surface. Both take over the work of `Light`, `SunLight` and `Composite`, so you can't combine them with those hooks. If you declare [custom varyings](/rendering/shaders/vertex-hooks.md), use `SurfaceInput<Varyings>` in the pixel hooks too.

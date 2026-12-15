@@ -2,85 +2,72 @@
 title: "GPU Instancing"
 icon: "⚡"
 created: 2024-12-05
-updated: 2026-10-10
+updated: 2026-12-15
 ---
 
 # GPU Instancing
 
-GPU instancing is an optimization where multiple instances of the same model with the same material can be drawn in a single draw call. This is a big optimization when rendering things that appear many times in a scene such as foliage.
+Instancing draws many copies of a model in one draw. For normal scene objects, the renderer can batch compatible draws automatically. A surface using the standard vertex stage already receives each instance's transform and tint.
 
-## Standard Instancing
+## Supply transforms from C#
 
-Everything is automatically instanced by default, if the renderer can batch your models into 1 draw call, it will.
+In a rendering callback, pass a span of transforms to `Graphics.DrawModelInstanced`. You can also record the same draw on a [command list](/rendering/shaders/command-lists.md) with `commands.DrawModelInstanced( model, transforms )`.
 
-### Instance ID
+```csharp
+Transform[] transforms =
+[
+    new Transform( new Vector3( 0, 0, 0 ) ),
+    new Transform( new Vector3( 64, 0, 0 ) ),
+    new Transform( new Vector3( 128, 0, 0 ) )
+];
 
-Standard vertex input provides `i.nInstanceTransformID` for the instance's transform slot. `i.nBoneIndex` is a single blend index for rigid transforms; compute skinning reads its blend indices separately from the mesh.
-
-To add batched instance ID and bone index to your custom vertex struct, add this:
-```cpp
-uint nInstanceTransformID : TEXCOORD13 < Semantic( InstanceTransformUv ); >;
-uint nBoneIndex 		  : BLENDINDICES < Semantic( BlendIndices ); >;
+Graphics.DrawModelInstanced( model, transforms );
 ```
 
-### Helpers
+## Place instances in the shader
 
-* To get the Object→World matrix in your vertex shader you use the following function:
+If you call `Graphics.DrawModelInstanced( model, 8 )`, you supply only a count. Use `s.InstanceId` in `BuildVertex` to place each copy. The first instance is 0. This unlit surface puts the copies 64 units apart along world X and alternates their colors.
 
-```cpp
-float3x4 GetTransformMatrix( uint nTransformIndexID, uint nBlendIndex = 0 )
-```
+```slang
+import sbox.surface.v1;
 
-With the standard vertex input, call `GetTransformMatrix( i.nInstanceTransformID, i.nBoneIndex )` to include the bone index when needed.
-
-* Extra per instance data can be grabbed by passing the instance's transform ID:
-
-```cpp
-ExtraShaderData_t GetExtraPerInstanceShaderData( uint nTransformIndexID );
-```
-
-In a vertex shader you'd call it like `GetExtraPerInstanceShaderData( i.nInstanceTransformID )`.
-
-The returned data contains the instance tint and alpha, vertex-cache offset and blend-weight count:
-
-```cpp
-struct ExtraShaderData_t
+public struct RowVertex
 {
-	float4 vTint;
-	uint nVertexCacheOffset;
-	uint nBlendWeightCount;	// blend weight count
-};
-```
+    float3 Position : POSITION;
+}
 
-* There's also a helper function which allows quickly getting transform scale from object->world matrix of your instance:
-```cpp
-float3 ComputeMatrixScale( float3x4 m )
-```
-
-## Procedural Instancing
-
-`Graphics.DrawModelInstanced( Model, int count )` and `Graphics.DrawModelInstancedIndirect( Model, GpuBuffer buffer, int bufferOffset = 0, RenderAttributes attributes = null )` draw instances without supplying per-instance transforms. The latter reads its draw arguments from the GPU buffer. Your shader derives or loads each transform itself.
-
-You can get the instance id from SV_InstanceID in your vertex function. This is also useful for indirect draw calls.
-
-```cpp
-float4 MainVs( VertexInput i, uint instanceID : SV_InstanceID ) : SV_Position
+public struct RowData
 {
-    float3 worldPosition = i.vPositionOs + float3( 0, 0, 64 * instanceID );
-    return Position3WsToPs( worldPosition );
+    public float Odd;
+}
+
+public struct Row : ISurface
+{
+    typealias VertexInput = RowVertex;
+    typealias Varyings = RowData;
+
+    public SurfaceVertex BuildVertex( VertexInput v, VertexStageInput s, out Varyings values )
+    {
+        SurfaceVertex o = {};
+        o.Position = mul( s.ObjectToWorld, float4( v.Position, 1 ) );
+        o.Position.x += 64.0 * s.InstanceId;
+        values.Odd = float( s.InstanceId & 1 );
+        return o;
+    }
+
+    public void Evaluate( SurfaceInput<Varyings> i, inout SurfaceOutput o )
+    {
+        o.Unlit = true;
+        o.Albedo = lerp( float3( 0, 0.5, 1 ), float3( 1, 0.4, 0 ), i.Varyings.Odd );
+    }
 }
 ```
 
-This minimal example outputs only the clip-space position. Add the interpolants your pixel shader needs when using it in a material shader.
+`s.InstanceId` is the index within the draw. `s.Instance` is the transform slot. Use the former for indexing your own per-instance data. For a lit surface, also provide the world normal and tangent frame that your material needs.
 
-## Supplying Instance Transforms
+## Draw indirectly
 
-Use `Graphics.DrawModelInstanced( Model, Span<Transform> transforms, RenderAttributes attributes = null )` to supply transforms from C# and use the standard shader instancing path.
+Use `Graphics.DrawModelInstancedIndirect` when the GPU supplies the draw arguments. Create the argument buffer with `GpuBuffer.UsageFlags.IndirectDrawArguments`.
 
-For GPU-driven transforms and counts, use this overload:
-
-```csharp
-Graphics.DrawModelInstancedIndirect( model, transformBuffer, indirectArgs );
-```
-
-`transformBuffer` contains `Sandbox.Rendering.GpuInstanceTransform` elements; `indirectArgs` contains `DrawIndexedInstancedArguments` and must be created with `GpuBuffer.UsageFlags.IndirectDrawArguments`. This overload feeds the standard `GetTransformMatrix()` path, so material shaders can use the supplied transforms without implementing procedural placement.
+- `Graphics.DrawModelInstancedIndirect( model, args )` leaves placement to the shader, like the count overload above.
+- `Graphics.DrawModelInstancedIndirect( model, transformBuffer, args )` supplies transforms to the standard vertex stage. Store one `Sandbox.Rendering.GpuInstanceTransform` per instance in `transformBuffer`. You can build each entry with `GpuInstanceTransform.From( transform )`.

@@ -1,100 +1,95 @@
 ---
-title: "Sampler States"
+title: "Textures and Samplers"
 icon: "🎨"
 created: 2024-03-26
-updated: 2026-06-19
+updated: 2026-12-15
 ---
 
-# Sampler States
+# Textures and Samplers
 
-Sampler states control how textures are sampled in shaders, how they're filtered and addressed.
+A material can combine several source images into a single texture. The fields on your surface determine which inputs appear in the Inspector and how the shader reads the result.
 
-Modern GPUs allow binding of 128 textures in a shader, however you are limited to only 16 bound samplers.
-This is generally more than enough if you reuse samplers for multiple textures.
+## Use the standard texture inputs
 
-Sampler states are defined as you normally would in HLSL, but should be annotated with the desired options.
+```slang
+import sbox.surface.v1;
 
-```csharp
-Texture2D MyCoolTexture;
-Texture2D MyOtherCoolTexture;
-SamplerState MyPixelySampler < Filter( Point ); >;
+public struct Ceramic : ISurface
+{
+    [Group( "Surface" ), Opacity] Texture2D Color;
+    [Group( "Surface" )] Texture2D Normal;
+    [Group( "Surface" )] Rma Rma;
+    [Group( "Surface" ), Color] float3 Tint = 1;
 
-// Using the samplers
-float4 color1 = MyCoolTexture.Sample( MyPixelySampler, uv );
-float4 color2 = MyOtherCoolTexture.Sample( MyPixelySampler, uv );
+    public void Evaluate( SurfaceInput i, inout SurfaceOutput o )
+    {
+        o = SurfaceOutput.FromCommonInputs( i, Color, Normal, Rma, Tint );
+    }
+}
 ```
 
-## Annotations
+The conventional names select the inputs. `FromCommonInputs` samples them at `i.Uv`, applies the tint and decodes the normal.
 
-| Annotation | Description | Possible Values |
-|------------|-------------|-----------------|
-| Filter     | Filtering mode used for texture sampling. | Point, Bilinear, Trilinear, Anisotropic, see **Filters** section for more |
-| AddressU   | Texture coordinate addressing mode for the U direction. | Wrap, Mirror, Clamp, Border, Mirror_Once |
-| AddressV   | Texture coordinate addressing mode for the V direction. | Wrap, Mirror, Clamp, Border, Mirror_Once |
-| AddressW   | Texture coordinate addressing mode for the W direction. | Wrap, Mirror, Clamp, Border, Mirror_Once |
-| MaxAniso   | Maximum anisotropy level allowed for anisotropic filtering. | Integer value (e.g., 2, 4, 8, 16, etc.) |
+| Texture | Channels |
+| --- | --- |
+| `Color` | RGB for base color, alpha for opacity. The color input uses sRGB decoding. |
+| `Normal` | RGB for the tangent-space normal, alpha for the tint mask. |
+| `Rma` | Red for roughness, green for metalness and blue for ambient occlusion. The helper writes alpha to `Transmission`. |
 
-### Address Modes
+Select the material and open **Textures** in the Inspector. Each heading shows the compiled texture's format, size, mip count and memory usage. The rows below show which images feed each channel. Click a thumbnail to inspect individual channels.
 
-Address mode affects how texture sampling is handled outside of 0-1 UV range. 
+![The Textures tab showing Color, Normal and Rma packed from the source images](./images/packed-textures.png)
 
-| Address Mode | Description |
-|--------------|-------------|
-| Wrap | Repeats the texture infinitely |
-| Clamp | Extrudes the edges of texture infinitely |  
-| Border | Simply cuts off everything outside of 0-1 range |
-| Mirror | Repeats the texture infinitely, but each repeat is mirrored | 
-| Mirror_Once | Repeats and mirrors the texture, but only once, and only in one direction, otherwise it's clamped | 
+Click the button to the left of a texture slot to switch between **Image**, **Colour** and **Value**. A constant value is useful for a material with the same roughness everywhere. To fill several inputs from one folder, use [matching texture suffixes](/assets/naming-conventions.md).
 
-![](./images/samplerstates_addressmodes.png)
+When reading a normal map yourself, use `o.Normal = i.NormalFromMap( i.Sample( Normal, i.Uv ).rgb );`. If you already have a decoded tangent-space vector, use `i.ToWorld( normal )`.
 
-### Filters
+## Pack your own channels
 
-| Enum | Description |
-|------|-------------|
-| Point | Same as MinMagMipPoint |
-| Nearest | Same as MinMagMipPoint |
-| Bilinear | Same as MinMagLinearMipPoint |
-| Trilinear | Same as MinMagMipLinear |
-| Anisotropic | Anisotropic filtering, controlled by MaxAniso |
-| Aniso | Same as Anisotropic |
-| MinMagMipPoint | Minify/magnify/mipmap using point sampling. |
-| MinMagPointMipLinear | Minify/magnify using point sampling, mipmap using linear interpolation. |
-| MinPointMagLinearMipPoint | Minify using point sampling, magnify using linear sampling, mipmap using point sampling. |
-| MinPointMagMipLinear | Minify using point sampling, magnify using linear sampling, mipmap using linear interpolation. |
-| MinLinearMagMipPoint | Minify using linear interpolation, magnify using point sampling, mipmap using point sampling. |
-| MinLinearMagPointMipLinear | Minify using linear interpolation, magnify using point sampling, mipmap using linear interpolation. |
-| MinMagLinearMipPoint | Minify/magnify using linear sampling, mipmap using point sampling. |
-| MinMagMipLinear | Minify/magnify/mipmap using linear interpolation. |
-| ComparisonMinMagMipPoint | Comparison minify/magnify/mipmap using point sampling. |
-| ComparisonMinMagPointMipLinear | Comparison minify/magnify using point sampling, mipmap using linear interpolation. |
-| ComparisonMinPointMagLinearMipPoint | Comparison minify using point sampling, magnify using linear sampling, mipmap using point sampling. |
-| ComparisonMinPointMagMipLinear | Comparison minify using point sampling, magnify using linear sampling, mipmap using linear interpolation. |
-| ComparisonMinLinearMagMipPoint | Comparison minify using linear interpolation, magnify using point sampling, mipmap using point sampling. |
-| ComparisonMinLinearMagPointMipLinear | Comparison minify using linear interpolation, magnify using point sampling, mipmap using linear interpolation. |
-| ComparisonMinMagLinearMipPoint | Comparison minify/magnify using linear sampling, mipmap using point sampling. |
-| ComparisonMinMagMipLinear | Comparison minify/magnify/mipmap using linear interpolation. |
-| ComparisonAnisotropic | Comparison anisotropic filtering. |
+For a material that only needs roughness and metalness, add this field to the surface. The material compiler packs both source images into one two-channel texture.
 
-# Common Samplers
+```slang
+[Group( "Finish" ), Pack( TextureFormat.BC5 ),
+    Channel( Mask.R, Inputs.Roughness ),
+    Channel( Mask.G, Inputs.Metalness )]
+Texture2D Finish;
+```
 
-Here are some common predefined sampler states you can use in your shaders.
+Read both values with one sample in `Evaluate`.
 
-| Sampler State | Description |
-|---------------|-------------|
-| g_sAniso      | Anisotropic filtering with a maximum anisotropy level of 8. |
-| g_sBilinearClamp | Bilinear filtering with texture coordinate addressing mode set to clamp for U, V, and W directions. |
-| g_sBilinearWrap | Bilinear filtering with texture coordinate addressing mode set to wrap for U, V, and W directions. |
-| g_sBilinearMirror | Bilinear filtering with texture coordinate addressing mode set to mirror for U, V, and W directions. |
-| g_sTrilinearWrap | Trilinear filtering with texture coordinate addressing mode set to wrap for U, V, and W directions. |
-| g_sTrilinearClamp | Trilinear filtering with texture coordinate addressing mode set to clamp for U, V, and W directions. |
-| g_sTrilinearMirror | Trilinear filtering with texture coordinate addressing mode set to mirror for U, V and W directions. |
-| g_sTrilinearBorder | Trilinear filtering with texture coordinate addressing mode set to border for U, V and W directions. |
-| g_sPointClamp | Point filtering with texture coordinate addressing mode set to clamp for U, V, and W directions. |
-| g_sPointWrap  | Point filtering with texture coordinate addressing mode set to wrap for U and V directions |
-| g_sPointMirror | Point filtering with texture coordinate addressing mode set to mirror for U and V directions | 
+```slang
+float2 finish = i.Sample( Finish, i.Uv ).rg;
+o.Roughness = finish.r;
+o.Metalness = finish.g;
+```
 
-:::warning
-CreateTexture2D & Tex2D macros create and sample coupled textures and samplers, this is how it worked for older graphics APIs (DX9) and should be avoided due to it's limitations.
+The first input determines the default color space. Use `[Srgb]` to decode color on read or `[Srgb( false )]` to read stored values directly, for example when sampling a mask.
 
-:::
+## Choose a sampler
+
+`i.Sample( texture, uv )` uses the default anisotropic material sampler. To change how a surface filters a texture, declare a `SamplerState` and pass it as the last argument. This example keeps pixels sharp and repeats the image four times along each axis.
+
+```slang
+import sbox.surface.v1;
+
+public struct PixelTile : ISurface
+{
+    [Group( "Tile" )] Texture2D Color;
+    [Sampler( Filter.Point, Address.Wrap )] SamplerState Nearest;
+
+    public void Evaluate( SurfaceInput i, inout SurfaceOutput o )
+    {
+        float2 uv = i.Uv * 4;
+        o.Albedo = i.SampleGrad( Color, uv, i.UvDdx * 4, i.UvDdy * 4, Nearest ).rgb;
+    }
+}
+```
+
+- **Filtering** controls how texels blend. `Point` picks a texel, `Bilinear` blends neighbors, `Trilinear` also blends mip levels, and `Anisotropic` improves detail at grazing angles. For anisotropic filtering you can supply a limit from 1 to 16, as in `[Sampler( Filter.Anisotropic, Address.Clamp, 8 )]`.
+- **Addressing** controls UVs outside 0–1. `Wrap` repeats, `Mirror` flips alternate tiles, `Clamp` extends the edge and `Border` samples the border color.
+
+## Pick the mip level
+
+Use `i.Sample` for ordinary UVs. Where hardware derivatives are unavailable, it falls back to the gradients of the original UVs. If you scale the coordinates, scale both gradients by the same amount and pass them to `i.SampleGrad` as above. This keeps the mip selection correct in those passes.
+
+Use `i.SampleLevel( Color, uv, 0 )` to read the highest-resolution mip explicitly. For a `TextureCube`, pass a `float3` direction in place of the UV.

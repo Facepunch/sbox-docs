@@ -2,7 +2,7 @@
 title: "Guidelines & Quality Bar"
 icon: "📖"
 created: 2024-12-20
-updated: 2026-11-15
+updated: 2026-12-15
 ---
 
 # Guidelines & Quality Bar
@@ -163,69 +163,20 @@ Like with triangle counts, higher numbers aren't always better! The more you can
 
 ---
 
-## Shaders & Material Editor 🕶️
+## Clothing materials 🕶️
 
+Select your material in the Asset Browser. In the Inspector, choose the **Standard** shader and assign your color, normal, roughness and ambient occlusion maps.
 
-For clothing, you'll only need to use the **Complex** shader. As this is our standard shader which we use for most assets.
- ![](./images/shaders-material-editor-1.png)
+For metal parts such as buckles, enable **Metalness Texture** under **PBR** and assign the metalness map.
 
-We use the Complex shader to plug in our textures.
+For cutouts such as lace, enable **Alpha Test** under **Translucent**. Assign your transparency texture to **Translucency** and adjust **Alpha Test Reference** to keep the edges clean. See [Render States](/rendering/shaders/render-states.md) for how alpha testing works.
 
+Under **Ambient Occlusion**, adjust **Direct Diffuse** and **Direct Specular** to control how much the map affects direct light.
 
-![](./images/shaders-material-editor.png)
-
-
-![](./images/shaders-material-editor-2.png)
-
-*In the PBR settings on the left of the Material Editor…*
-
-
-* **Metalness Texture** must be ticked on to be able to add your Metal texture.
-
-
-
-![](./images/metalness-texture-must-be-ticked-on-to-be-able-to-add.png)*In the Translucent settings…*
-
-
-* Tick on **Alpha Test** to be able to add your transparency texture.
-
-
-Ticking this on will add these sliders to your Variables tab, which you can adjust to get your desired results.
-
-
-![](./images/ticking-this-on-will-add-these-sliders-to-your-variables-tab.png)
-
-
-![](./images/we-use-bent-normal-textures-which-you-can-usually-bake-in.png)*In the Normal settings…*
-
-
-* We use Bent Normal textures which you can usually bake in your texturing / baking software of choice. 
-
-
-Ticking this on will reveal the Bent Normal input, which will appear above the Normal input.
-
-
-![](./images/ticking-this-on-will-reveal-the-bent-normal-input-which-wil.png)
-
-*Ambient Occlusion settings…*
-
-
-By default, after adding your Ambient Occlusion map, both sliders just below will be set to 0, you will need to turn these up to get a suitable amount of ao.  
-
-
-![](./images/by-default-after-adding-your-ambient-occlusion-map-both-sl.png)
-
-
-:::warning
-It's very easy to forget to turn up these sliders. If you don't, your ambient occlusion map won't show up.
-
-:::
-
-
+![Standard shader properties with Translucent, PBR and Ambient Occlusion expanded](./images/standard-material-inspector.png)
 
 :::info
-Following our standard, we expect your material to include a **Color, Normal, Bent Normal, Roughness** and **Ambient Occlusion** Map. Metalness and Alpha Maps are optional, depending on what clothing texture you are making.
-
+For clothing, prepare color, normal, bent normal, roughness and ambient occlusion maps. Keep the bent normal map with your source textures, as the Standard shader has no separate input for it. Metalness and alpha maps are optional.
 :::
 
 

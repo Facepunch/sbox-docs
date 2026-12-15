@@ -2,27 +2,63 @@
 title: "Getting Started"
 icon: "🆕"
 created: 2026-01-13
-updated: 2026-01-13
+updated: 2026-12-15
 ---
 
 # Getting Started
 
-You can create different types of shaders in s&box through code or the [ShaderGraph](/rendering/shader-graph/index.md).
+Make a painted surface with a texture, a tint and a roughness slider. You can reuse the same shader for glossy and matte paint by saving two materials with different settings.
 
-* Material Shaders: Rendering of objects in world space
-* Post Processing Shaders: Full screen 
-* Compute Shaders
+![Three blue paint samples with progressively broader highlights](./images/paint-roughness.png)
 
-Shaders can be created from the Asset Browser, they are written in [HLSL](https://learn.microsoft.com/en-us/windows/win32/direct3dhlsl/dx-graphics-hlsl-language-syntax) in a VFX wrapper combining vertex and pixel stages together.
+From left to right, these spheres use the same color texture and tint with roughness set to 0.16, 0.4 and 0.85.
 
-When you save a shader it is automatically recompiled and hotloaded showing you the results instantly.
+## Create the shader
 
-### Code Editor
+In the Asset Browser, open or create the `shaders` folder under your project's `Assets`. Right-click and choose **Shader → Standard Material Shader**. Name it `paint.shader` and replace its contents with the following code.
 
-The recommended setup for editing shader code is [VSCode](https://code.visualstudio.com/) with the [Slang Extension](https://marketplace.visualstudio.com/items?itemName=shader-slang.slang-language-extension), this gives you a full IDE experience with intellisense which shows you what functions and properties you can use.
+```slang
+import sbox.surface.v1;
 
-![](./images/code-editor.png)
+public struct Paint : ISurface
+{
+    [Group( "Paint" ), Opacity] Texture2D Color;
+    [Group( "Paint" ), Color] float3 Tint = 1;
+    [Group( "Paint" ), Range( 0, 1 )] float Roughness = 0.4;
 
-Opening your project folder in VSCode will prompt you to install the Slang extension, and automatically sets up file extension associations, workspace flavor and search paths.
+    public void Evaluate( SurfaceInput i, inout SurfaceOutput o )
+    {
+        float4 texel = i.Sample( Color, i.Uv );
+        o.Albedo = texel.rgb * Tint * i.VertexTint.rgb;
+        o.Roughness = Roughness;
+        o.Opacity = texel.a;
+    }
+}
+```
 
-If you're having trouble make sure your language mode is set to Slang and your workspace flavor is set to vfx.
+`Paint` implements `ISurface`. Its fields are the material's settings. For each pixel, `Evaluate` samples the color texture at the mesh UVs, multiplies it by the material and object tints, then writes the result to `o`. The engine supplies defaults for everything you leave alone.
+
+## Try it on a model
+
+1. Save the shader. The editor compiles it and writes `paint.shader_c` beside the source. Edit the `.shader` file for subsequent changes.
+2. Right-click `paint.shader` in the Asset Browser and choose **Create Material**. Save it as `blue_paint.vmat`.
+3. Select the material to open it in the **Inspector**. Under **Properties**, the shader picker at the top should show `shaders/paint.shader`. You can also use this picker to change the shader on an existing material.
+4. Expand **Paint**. Drop a texture into **Color**, pick a **Tint** and save with **Ctrl+S**.
+
+![Paint properties in the Inspector with a blue tint and roughness set to 0.4](./images/paint-properties.png)
+
+Drop the material onto a model in a lit scene. With the material selected, slide **Roughness** towards 0 for a sharper highlight or towards 1 for a broader one. Edits appear on every object that uses the material. Save when you're happy with the result.
+
+To see just the tinted texture, add `o.Unlit = true;` inside `Evaluate` and save. The editor recompiles the shader when the source or a dependency changes. Remove that line to restore the lighting.
+
+This material is opaque. To cut holes or blend the paint over the background, choose a [render state](/rendering/shaders/render-states.md) that uses `o.Opacity`.
+
+## Editing in VS Code
+
+Open the project folder in VS Code and install the recommended [Slang extension](https://marketplace.visualstudio.com/items?itemName=shader-slang.slang-language-extension). s&box configures the `.shader` file association and the engine and project shader search paths. If the editor opens the file as ShaderLab, switch the language mode to **Slang**.
+
+## Upgrading an existing shader
+
+Right-click an older shader in the Asset Browser and choose **Upgrade to Slang**. The editor keeps the asset path, saves the original as `.shader.legacy` and checks that the converted shader compiles. If compilation fails, it restores the original.
+
+The converter preserves the existing stages where it can. Check the upgrade report and any `// compat:` notes for dropped functionality, including geometry or tessellation stages. To use the surface API shown here, start from a material template and move the surface calculations into `Evaluate`.

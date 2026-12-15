@@ -1,57 +1,78 @@
 ---
-title: "Material"
-icon: "💎"
+title: "Material Surfaces"
+icon: "🎨"
 created: 2024-12-05
-updated: 2026-09-03
+updated: 2026-12-15
 ---
 
-# Material
+# Material Surfaces
 
-## What is Material API
+A surface shader has one public struct implementing `ISurface`. Its only required method is `Evaluate`. The engine calls it with a `SurfaceInput` and an initialized `SurfaceOutput`. Write the properties you need to the `inout` parameter so the other defaults survive.
 
-The Material API is a structure to define the surface properties of what you're drawing as described by traditional PBR shading models.
+## Reading the surface
 
-It does nothing on it's own but it's a contract on how the material would react to lighting, [Shading Models](/rendering/shaders/shading-model.md) consume what comes from it.
+| Input | Meaning |
+| --- | --- |
+| `i.Uv`, `i.Uv2` | First and second texture coordinates. The second set is zero when the vertex layout doesn't supply it. |
+| `i.Position`, `i.Normal` | World position and interpolated geometric normal. On back faces the normal faces the viewer. |
+| `i.FaceNormal`, `i.FrontFace` | The triangle's flat normal and whether you're looking at its front. |
+| `i.TangentU`, `i.TangentV` | World-space tangent axes for the normal map. |
+| `i.VertexTint` | The draw's tint and fade. To read painted mesh colors, use a [vertex stream](/rendering/shaders/vertex-hooks.md). |
+| `i.Camera`, `i.View`, `i.ViewDistance` | Camera position, direction from the pixel towards the camera, and distance to the main camera. |
+| `i.ScreenPosition`, `i.ScreenUv` | Position in the render target and normalized coordinates across the view. |
+| `i.Time` | View time in seconds. |
 
-## API Reference
+## Describing the material
 
-```cpp
-class Material
+| Output | Default | What to write |
+| --- | --- | --- |
+| `Albedo` | White | Base color in linear RGB, before lighting. |
+| `Normal` | `i.Normal` | A unit vector in world space. Use `i.NormalFromMap` for a sampled normal map. |
+| `Roughness` | `1` | From smooth (`0`) to rough (`1`). |
+| `Metalness` | `0` | Use `0` for paint, wood or stone and `1` for exposed metal. |
+| `AmbientOcclusion` | `1` | Use lower values to darken occluded areas such as creases. |
+| `Emission` | Black | Color added independently of illumination. |
+| `Opacity` | `1` | Alpha for [cutouts or blending](/rendering/shaders/render-states.md). |
+| `Unlit` | `false` | Set to `true` to skip lighting for the whole surface. |
+| `Fog`, `Specular`, `ScreenReflections` | `true` | Turn off fog, specular lighting or screen-space reflections individually. |
+
+## Add a pulsing glow
+
+For a lit object with glowing edges, keep the surface lit and write just the glow to `Emission`. The dot product approaches zero where the surface turns away from the camera.
+
+```slang
+import sbox.surface.v1;
+
+public struct Pulse : ISurface
 {
-    float3 Albedo;
-    float  Metalness;
-    float  Roughness;
-    float3 Emission;
-    float3 Normal; // World-space normals
-    float  TintMask;
-    float  AmbientOcclusion;
-    float3 Transmission;
-    float Opacity;
+    [Group( "Glow" ), Color] float3 GlowColor = float3( 0.1, 0.6, 1 );
+    [Group( "Glow" ), Range( 0, 5 )] float Strength = 2;
 
-    // This stuff is part of what describes a surface too and needed for lighting
-    float3 WorldPosition;           // vPositionWs (vPositionWithOffsetWs + g_vHighPrecisionLightingOffsetWs.xyz)           
-	float3 WorldPositionWithOffset; // vPositionWithOffsetWs in PixelInput
-    float4 ScreenPosition;          // vPositionSs in PixelInput
-
-    // baked lighting and/or anisotropic lighting
-    float3 TangentNormal;
-    float3 WorldTangentU; // vTangentUWs in PixelInput
-    float3 WorldTangentV; // vTangentVWs in PixelInput
-    float2 LightmapUV; // if D_BAKED_LIGHTING_FROM_LIGHTMAP is enabled
-
-    float2 TextureCoords; // required for ToolsVis
-};
+    public void Evaluate( SurfaceInput i, inout SurfaceOutput o )
+    {
+        float rim = 1 - saturate( dot( i.Normal, i.View ) );
+        float pulse = 0.5 + 0.5 * sin( i.Time * 3 );
+        o.Albedo = float3( 0.04, 0.04, 0.04 );
+        o.Emission = GlowColor * Strength * rim * rim * pulse;
+    }
+}
 ```
 
-## Helper Functions
+## Share code between surfaces
 
-* To initialize an empty material you can use `Material::Init( PixelInput i )` and fill up the needed fields for the [Shading Model](/rendering/shaders/shading-model.md)
-* If you are initializing the material in a shader that does not use built-in pixel input struct, but still utilizes standard shading model, you should use `Material::Init( float3 RelativeWorldPosition, float4 ScreenPosition )`. It will automatically setup a material with world/screen coordinate data which is necessary for the shading model.
-* `Material::lerp( Material a, Material b, float Amount )` allows to lerp between two materials, works the same way as HLSL's `lerp()` function. 
+To reuse the pulse in other surfaces, create `Assets/shaders/glow.slang` next to `pulse.shader`. Make the function public so other modules can call it.
 
-## Legacy Behavior
+```slang
+public float PulseAmount( float time, float speed )
+{
+    return 0.5 + 0.5 * sin( time * speed );
+}
+```
 
-While this method is still working and compiles normally, it is recommended to use `Material::Init( PixelInput i )` instead.
+Add `import glow;` below `import sbox.surface.v1;` in the surface shader. Replace the line that calculates `pulse` with `float pulse = PulseAmount( i.Time, 3 );`. You can now change the pulse curve in one place for every surface that imports it.
 
-* `Material::From( PixelInput i )` can be used to process the [standard input](/rendering/shaders/reference/default-vertex-and-pixel-shader-inputs.md) and automatically expose all common PBR texture inputs to Material Editor. All these texture inputs will be automatically sampled and inserted into initialized material as well. You must add `#include "common/utils/Material.CommonInputs.hlsl"` in your pixel shader code for this to work correctly. If you need more control over inputs, use different ways to initialize a new material. 
+## Blend two surfaces
 
+Start each layer with `SurfaceOutput.For( i )` to get the current normal and alpha cutoff. Use `SurfaceOutput.LerpBase( a, b, amount )` to blend their base properties, including the normal, roughness and emission. Other settings, such as `Unlit`, come from `a`.
+
+To change how the engine lights those properties, see [Custom Lighting](/rendering/shaders/shading-model.md).

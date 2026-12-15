@@ -2,12 +2,12 @@
 title: "Shader Graph"
 icon: "📈"
 created: 2025-08-20
-updated: 2026-08-03
+updated: 2026-12-15
 ---
 
 # Shader Graph
 
-Shader Graph is a visual node editor that compiles to shader code, so you can build and prototype materials without writing HLSL.
+Shader Graph lets you build and prototype materials by connecting nodes. To write shader code directly, see [Shaders](/rendering/shaders/index.md).
 
 ## [Getting Started](/rendering/shader-graph/getting-started.md)
 
@@ -19,7 +19,7 @@ Blend mode, shading model, and domain: the settings that decide how the resultin
 
 ## [Variables](/rendering/shader-graph/variables.md)
 
-Constants, exposing values to the Material Editor, and reading them from code.
+Expose values in the Inspector or set them from code.
 
 ## [Custom Nodes](/rendering/shader-graph/custom-nodes/index.md)
 

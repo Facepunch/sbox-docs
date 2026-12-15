@@ -1,5 +1,5 @@
 items:
-- name: Creating PostProcesses
+- name: Creating a Post-Processing Effect
   href: creating-postprocesses.md
 - name: Effects
   href: effects/

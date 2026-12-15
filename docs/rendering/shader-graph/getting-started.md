@@ -2,7 +2,7 @@
 title: "Getting Started"
 icon: "🌱"
 created: 2025-08-20
-updated: 2025-08-20
+updated: 2026-12-15
 ---
 
 # Getting Started
@@ -57,6 +57,8 @@ Notice how the Multiply node returns a green Float value by default (given it's 
 
 # Creating a Material
 
-Once you have saved your Shader Graph, you'll see there is a compiled Shader file next to it, which can now be used as any other Shader when making a Material. You can also right click on it directly and select "Create Material" to instantly create a Material from it.
+Saving a Shader Graph generates a `.shader` file beside it. Right-click that shader in the Asset Browser and choose **Create Material**. Select the material to edit its [parameters](/rendering/shader-graph/variables.md) in the Inspector.
+
+Make shader changes in the graph. Saving it again overwrites the generated file.
 
 ![](./images/creating-a-material.png)

@@ -2,7 +2,7 @@
 title: "Rendering"
 icon: "🎨"
 created: 2026-04-10
-updated: 2026-04-10
+updated: 2026-12-15
 ---
 
 # Rendering
@@ -23,4 +23,4 @@ Visual node-based shader editor for creating custom materials.
 
 ## [Shaders](/rendering/shaders/index.md)
 
-Writing shaders in code: HLSL shading models, render states, and GPU instancing.
+Write Slang shaders for materials, graphics passes, post-processing and compute.

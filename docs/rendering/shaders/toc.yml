@@ -1,25 +1,25 @@
 items:
-- name: Attributes and Variables
-  href: attributes-and-variables.md
-- name: Classes
-  href: classes/
-- name: Command Lists
-  href: command-lists.md
 - name: Getting Started
   href: getting-started.md
-- name: GPU Instancing
-  href: gpu-instancing.md
-- name: Material
+- name: Material Surfaces
   href: material.md
-- name: Modes
-  href: modes.md
-- name: Reference
-  href: reference/
+- name: Parameters and Attributes
+  href: attributes-and-variables.md
+- name: Textures and Samplers
+  href: sampler-states.md
 - name: Render States
   href: render-states.md
-- name: Sampler States
-  href: sampler-states.md
-- name: Shading Model
+- name: Vertex Hooks
+  href: vertex-hooks.md
+- name: Custom Lighting
   href: shading-model.md
+- name: Graphics Passes
+  href: graphics-passes.md
+- name: Compute Shaders
+  href: compute.md
+- name: Command Lists
+  href: command-lists.md
+- name: GPU Instancing
+  href: gpu-instancing.md
 - name: Terrain
   href: terrain.md

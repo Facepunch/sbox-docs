@@ -1,62 +1,72 @@
 ---
 title: "Render States"
-icon: "⚙️"
+icon: "🎨"
 created: 2025-08-11
-updated: 2026-08-03
+updated: 2026-12-15
 ---
 
 # Render States
 
-You can control render states in your shaders using this syntax anywhere outside of functions.
+Render states determine which pixels draw and how they combine with the scene. On a surface, put the attributes above the `ISurface` struct. On a [graphics pass](/rendering/shaders/graphics-passes.md), put them on `MainPs`.
 
-```cpp
-RenderState( BlendEnable, true );
+## Cut holes in a surface
+
+For leaves or a chain-link fence, use `[AlphaTest]`. Pixels below the cutoff disappear. The remaining pixels write depth and can cast shadows in the shape of the texture.
+
+```slang
+import sbox.surface.v1;
+
+[TwoSided, AlphaTest]
+public struct Leaf : ISurface
+{
+    [Group( "Leaf" ), Opacity] Texture2D Color;
+    [Group( "Leaf" ), Range( 0, 1 )] float Cutoff = 0.5;
+
+    public void Evaluate( SurfaceInput i, inout SurfaceOutput o )
+    {
+        float4 leaf = i.Sample( Color, i.Uv );
+        o.Albedo = leaf.rgb;
+        o.Opacity = leaf.a;
+        o.AlphaTestReference = Cutoff;
+    }
+}
 ```
 
-| Name | Description | Values |
-|------|-------------|--------|
-| **FillMode** | Determines how polygons are rendered (solid faces or wireframe edges). | `WIREFRAME`, `SOLID` |
-| **CullMode** | Specifies which faces (front, back, or none) are culled from rendering. | `NONE`, `BACK`, `FRONT` |
-| **DepthBias** | Constant depth bias added to adjust depth values for rendering order. | Integer |
-| **DepthBiasClamp** | Maximum depth bias that can be applied. | Float |
-| **SlopeScaleDepthBias** | Slope-scaled depth bias for polygons. | Float |
-| **DepthClipEnable** | Enables or disables clipping of geometry against the near/far depth planes. | `true`, `false` |
-| **MultisampleEnable** | Enables or disables multisample anti-aliasing. | `true`, `false` |
-| **SampleMask** | Controls which samples in a multisample target are updated. | Integer bitmask |
-| **DepthEnable** | Enables or disables depth testing. | `true`, `false` |
-| **DepthWriteEnable** | Enables or disables writing to the depth buffer. | `true`, `false` |
-| **DepthFunc** | Comparison function for depth testing. | `NEVER`, `LESS`, `EQUAL`, `LESS_EQUAL`, `GREATER`, `NOT_EQUAL`, `GREATER_EQUAL`, `ALWAYS` |
-| **StencilEnable** | Enables or disables stencil testing. | `true`, `false` |
-| **StencilReadMask** | Mask for reading stencil buffer values. | `0 → 255` |
-| **StencilWriteMask** | Mask for writing stencil buffer values. | `0 → 255` |
-| **StencilFailOp** | Action when stencil test fails. | `KEEP`, `ZERO`, `REPLACE`, `INCR_SAT`, `DECR_SAT`, `INVERT`, `INCR`, `DECR` |
-| **StencilDepthFailOp** | Action when stencil test passes but depth test fails. | `KEEP`, `ZERO`, `REPLACE`, `INCR_SAT`, `DECR_SAT`, `INVERT`, `INCR`, `DECR` |
-| **StencilPassOp** | Action when both stencil and depth tests pass. | `KEEP`, `ZERO`, `REPLACE`, `INCR_SAT`, `DECR_SAT`, `INVERT`, `INCR`, `DECR` |
-| **StencilFunc** | Comparison function for front-face stencil test. | `NEVER`, `LESS`, `EQUAL`, `LESS_EQUAL`, `GREATER`, `NOT_EQUAL`, `GREATER_EQUAL`, `ALWAYS` |
-| **BackStencilFailOp** | Action for back-facing polygons when stencil test fails. | `KEEP`, `ZERO`, `REPLACE`, `INCR_SAT`, `DECR_SAT`, `INVERT`, `INCR`, `DECR` |
-| **BackStencilDepthFailOp** | Action for back-facing polygons when depth test fails. | `KEEP`, `ZERO`, `REPLACE`, `INCR_SAT`, `DECR_SAT`, `INVERT`, `INCR`, `DECR` |
-| **BackStencilPassOp** | Action for back-facing polygons when both tests pass. | `KEEP`, `ZERO`, `REPLACE`, `INCR_SAT`, `DECR_SAT`, `INVERT`, `INCR`, `DECR` |
-| **BackStencilFunc** | Comparison function for back-face stencil test. | `NEVER`, `LESS`, `EQUAL`, `LESS_EQUAL`, `GREATER`, `NOT_EQUAL`, `GREATER_EQUAL`, `ALWAYS` |
-| **StencilRef** | Reference value used in stencil tests. | `0 → 255` |
-| **AlphaToCoverageEnable** | Enables alpha-to-coverage for multisampling. | `true`, `false` |
-| **BlendEnable** | Enables or disables blending. | `true`, `false` |
-| **IndependentBlendEnable** | Allows blending settings to differ between render targets. | `true`, `false` |
-| **SrcBlend** | Source factor for RGB blend. | `ZERO`, `ONE`, `SRC_COLOR`, `INV_SRC_COLOR`, `SRC_ALPHA`, `INV_SRC_ALPHA`, `DEST_ALPHA`, `INV_DEST_ALPHA`, `DEST_COLOR`, `INV_DEST_COLOR`, `SRC_ALPHA_SAT`, `BLEND_FACTOR`, `SRC1_COLOR`, `INV_SRC1_COLOR`, `SRC1_ALPHA`, `INV_SRC1_ALPHA` |
-| **DstBlend** | Destination factor for RGB blend. | `ZERO`, `ONE`, `SRC_COLOR`, `INV_SRC_COLOR`, `SRC_ALPHA`, `INV_SRC_ALPHA`, `DEST_ALPHA`, `INV_DEST_ALPHA`, `DEST_COLOR`, `INV_DEST_COLOR`, `SRC_ALPHA_SAT`, `BLEND_FACTOR`, `SRC1_COLOR`, `INV_SRC1_COLOR`, `SRC1_ALPHA`, `INV_SRC1_ALPHA` |
-| **BlendOp** | Operation applied to RGB blend factors. | `ADD`, `SUBTRACT`, `REV_SUBTRACT`, `MIN`, `MAX` |
-| **SrcBlendAlpha** | Source factor for alpha blending. | `ZERO`, `ONE`, `SRC_COLOR`, `INV_SRC_COLOR`, `SRC_ALPHA`, `INV_SRC_ALPHA`, `DEST_ALPHA`, `INV_DEST_ALPHA`, `DEST_COLOR`, `INV_DEST_COLOR`, `SRC_ALPHA_SAT`, `BLEND_FACTOR`, `SRC1_COLOR`, `INV_SRC1_COLOR`, `SRC1_ALPHA`, `INV_SRC1_ALPHA` |
-| **DstBlendAlpha** | Destination factor for alpha blending. | `ZERO`, `ONE`, `SRC_COLOR`, `INV_SRC_COLOR`, `SRC_ALPHA`, `INV_SRC_ALPHA`, `DEST_ALPHA`, `INV_DEST_ALPHA`, `DEST_COLOR`, `INV_DEST_COLOR`, `SRC_ALPHA_SAT`, `BLEND_FACTOR`, `SRC1_COLOR`, `INV_SRC1_COLOR`, `SRC1_ALPHA`, `INV_SRC1_ALPHA` |
-| **BlendOpAlpha** | Operation applied to alpha blend factors. | `ADD`, `SUBTRACT`, `REV_SUBTRACT`, `MIN`, `MAX` |
-| **ColorWriteEnable0** | Channels to write for render target 0. | `false`, `R`, `G`, `B`, `A`, `RG`, `RB`, `RA`, `GB`, `GA`, `BA`, `GBA`, `RBA`, `RGA`, `RGB`, `RGBA` |
-| **ColorWriteEnable1** | Channels to write for render target 1. | `false`, `R`, `G`, `B`, `A`, `RG`, `RB`, `RA`, `GB`, `GA`, `BA`, `GBA`, `RBA`, `RGA`, `RGB`, `RGBA` |
-| **ColorWriteEnable2** | Channels to write for render target 2. | `false`, `R`, `G`, `B`, `A`, `RG`, `RB`, `RA`, `GB`, `GA`, `BA`, `GBA`, `RBA`, `RGA`, `RGB`, `RGBA` |
-| **ColorWriteEnable3** | Channels to write for render target 3. | `false`, `R`, `G`, `B`, `A`, `RG`, `RB`, `RA`, `GB`, `GA`, `BA`, `GBA`, `RBA`, `RGA`, `RGB`, `RGBA` |
-| **SrgbWriteEnable0** | Enables sRGB write conversion for render target 0. | `true`, `false` |
-| **SrgbWriteEnable1** | Enables sRGB write conversion for render target 1. | `true`, `false` |
-| **SrgbWriteEnable2** | Enables sRGB write conversion for render target 2. | `true`, `false` |
-| **SrgbWriteEnable3** | Enables sRGB write conversion for render target 3. | `true`, `false` |
-| **BlendFactor** | The constant blend factor, used by the `BLEND_FACTOR` blend modes. | Four floats |
-| **HighPrecisionBlendEnable** | Enables high-precision blending. | `true`, `false` |
-| **AlphaTestEnable** | Enables alpha testing. | `true`, `false` |
-| **AlphaTestRef** | Reference value for alpha testing. | Float |
-| **AlphaTestFunc** | Comparison function for alpha testing. | `NEVER`, `LESS`, `EQUAL`, `LESS_EQUAL`, `GREATER`, `NOT_EQUAL`, `GREATER_EQUAL`, `ALWAYS` |
+`[Opacity]` identifies the texture used to compensate for mip levels during alpha testing. You still supply `o.Opacity`. With multisampling, alpha to coverage smooths the cut edge. `[TwoSided]` draws both sides of the leaf.
+
+## Blend with the background
+
+For a soft edge or a partially transparent panel, use `[Blend( BlendMode.Alpha )]` on the struct. Set `o.Opacity` to the desired fraction of the surface color. Multiply by `i.VertexTint.a` if the object's fade should also affect it.
+
+| `BlendMode` | Result |
+| --- | --- |
+| `Opaque` | Replaces the background. This is the default. |
+| `Alpha` | Blends the surface over the background by opacity. |
+| `Premultiplied` | Expects the source color to already include opacity. |
+| `Additive` | Adds the surface color scaled by opacity. |
+| `Multiply` | Multiplies the background by the surface color. |
+| `Mod2x` | Multiplies the background by twice the surface color. |
+| `ModulateAdd` | Adds the multiplied result to the background. |
+
+For a glowing particle, combine `[Blend( BlendMode.Additive )]` with `o.Unlit = true` and `o.Additive = true`. The blend state adds the color to the frame. The output flag tells fog to attenuate the added light.
+
+## Depth and draw order
+
+Opaque surfaces test and write depth by default. Blending moves a surface to the translucent layer and disables depth writes. Depth testing still hides it behind nearer opaque objects.
+
+- `[NoDepthWrite]` or `[DepthWrite]` overrides the default depth write behavior.
+- `[NoDepthTest]` allows drawing over nearer geometry.
+- `[Translucent]` schedules the draw in the translucent layer even with opaque blending. This is useful when the shader already combines its color with a copy of the scene.
+
+For a translucent surface that needs dithered depth and shadows, implement `public float ShadowOpacity( SurfaceInput i )` and return the desired coverage from 0 to 1.
+
+## Let the material choose
+
+A state on the struct applies to every material using it. Put a state on a boolean field to let each material change it. For example, add these fields inside a surface to expose two switches.
+
+```slang
+[Group( "Rendering" ), Feature, TwoSided] bool DrawBothSides;
+[Group( "Rendering" ), Feature, Blend( BlendMode.Alpha )] bool Fade;
+```
+
+The engine applies fields in declaration order over the struct's defaults.

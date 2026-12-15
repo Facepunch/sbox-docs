@@ -2,7 +2,7 @@
 title: "Post Processing"
 icon: "🖼️"
 created: 2024-05-08
-updated: 2026-08-03
+updated: 2026-12-15
 ---
 
 # Post Processing
@@ -17,9 +17,9 @@ The built in effects: tonemapping and film grain.
 
 Apply a set of effects only while the camera is inside a volume, with blending.
 
-## [Creating PostProcesses](/rendering/post-processing/creating-postprocesses.md)
+## [Creating a Post-Processing Effect](/rendering/post-processing/creating-postprocesses.md)
 
-Write your own effect as a component plus a shader.
+Write a Slang shader that adjusts screen brightness and control it from a C# component.
 
 # Camera Settings
 

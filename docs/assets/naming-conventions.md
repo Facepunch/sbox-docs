@@ -2,7 +2,7 @@
 title: "Naming Conventions"
 icon: "📝"
 created: 2026-04-08
-updated: 2026-05-06
+updated: 2026-12-15
 ---
 
 # Naming Conventions
@@ -33,6 +33,6 @@ These suffixes are defined by the shader. Custom shaders may use different namin
 
 Right-click a texture in the Asset Browser and select **Create Material**. Any textures with a matching base name (e.g. `sand`) will be assigned automatically.
 
-You can also use **Auto Fill** in the Material Editor to save some time. Assign one texture and it will populate the remaining slots automatically.
+For an existing material, select it in the Inspector and assign one image. Open the **⋮** menu at the end of that row and choose **Fill … From Images Beside It**. The number tells you how many matching inputs the editor found. It skips slots that already have images.
 
-![](./images/auto-fill.png)
+![The Color texture menu offers to fill three matching inputs](./images/auto-fill.png)
