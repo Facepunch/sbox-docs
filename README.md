@@ -21,7 +21,7 @@ docfx serve _site --hostname localhost --port 8080
 
 Open <http://localhost:8080/docs/animation/animgraph/index.html> for the AnimGraph guide. Rebuild after editing, then refresh your browser. The generated `_site` folder is ignored by Git.
 
-DocFX is a content preview, not an exact reproduction of sbox.game's styling or custom Markdown features.
+The [local theme](templates/sbox/public) extends DocFX's Modern template with sbox.game's article styling and Slang highlighting. It opens in dark mode by default. Use the theme menu to switch to light mode or follow your system settings. Some custom Markdown features only render on sbox.game.
 
 ## Contributing
 

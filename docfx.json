@@ -13,8 +13,9 @@
     "dest": "_site",
     "globalMetadata": {
       "_appTitle": "S&box Documentation",
+      "_appName": "s&box docs",
       "_enableSearch": true
     },
-    "template": ["default", "modern"]
+    "template": ["default", "modern", "templates/sbox"]
   }
 }
