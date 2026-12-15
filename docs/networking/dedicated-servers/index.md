@@ -2,7 +2,7 @@
 title: "Dedicated Servers"
 icon: "📦"
 created: 2024-11-07
-updated: 2026-11-15
+updated: 2026-12-15
 ---
 
 # Dedicated Servers
@@ -32,7 +32,7 @@ You can create a simple `.bat` file that will start your server. Here's an examp
 
 ```
 echo off
-sbox-server.exe +game facepunch.sandbox facepunch.flatgrass +hostname My Dedicated Server
+sbox-server.exe +game facepunch.sandbox facepunch.flatgrass +hostname "My Dedicated Server"
 ```
 
 ## Linux
@@ -84,7 +84,7 @@ You can run the server with the following available command line parameters. The
 
 
 :::info
-You can pass a path to a `.sbproj` file to load a local project on a Dedicated Server. Connected clients will receive code changes and hotload them.
+To test a [local project](/networking/dedicated-servers/running-local-projects.md), pass the path to its `.sbproj` file to `+game`.
 
 :::
 
@@ -94,7 +94,7 @@ You can pass a path to a `.sbproj` file to load a local project on a Dedicated S
 |--------|-----------|-------------|
 | +game  | `<packageIdent>` `[mapPackageIdent]` | The game package to load and optionally a map package. |
 | +hostname  | `<name>`  | The server title that players will see. |
-| +net_game_server_token  | `<token>` | **This is not required and is only available as an option once s&box is released.**Visit <https://steamcommunity.com/dev/managegameservers> to generate a token associated with your Steam Account. You can use this token to ensure your Dedicated Server always has the same Steam ID for other players to connect to it. You don't need this, but otherwise every time you load the server it will generate a new Steam ID. |
+| +net_game_server_token  | `<token>` | Optional. A [Steam game server login token](https://steamcommunity.com/dev/managegameservers) gives the server a persistent Steam ID across restarts. |
 | +port  | `<port>`  | The port used to host the server on. |
 | +net_query_port  | `<port>`  | The port used to query server information such as player count, current map, etc. |
 | +net_allow_local | `<0\|1>` | Opens a loopback TCP connection for testing multiple instances against the same server on one machine, bypassing the Steam relay. Clients on that machine can join with `connect local`. |

@@ -2,7 +2,7 @@
 title: "Clothing"
 icon: "🩲"
 created: 2025-01-14
-updated: 2026-10-23
+updated: 2026-12-15
 ---
 
 # Clothing
@@ -31,4 +31,4 @@ Convert existing clothing to fit the Human model, and make a female fit where ne
 
 ## [Publishing Clothing](/assets/clothing/publishing-clothing.md)
 
-Get your finished clothing onto the s&box store.
+Set up a clothing definition and submit it to the Steam Workshop.

@@ -2,65 +2,48 @@
 title: "Reporting Errors"
 icon: "🚨"
 created: 2024-01-18
-updated: 2026-11-15
+updated: 2026-12-15
 ---
 
 # Reporting Errors
 
-Errors will happen. Here's how to make a useful error report.
+Report bugs on the [sbox-public issue tracker](https://github.com/Facepunch/sbox-public/issues). Search for an existing report first. In the editor you can also choose **Help > Report a Bug**.
 
-# Issue Tracker
+## What to include
 
-We use github to track issues. [Our issue repository is here](https://github.com/Facepunch/sbox-public/issues). When issues are submitted, they're triaged and assigned [priorities on our project here](https://github.com/orgs/Facepunch/projects/24).
+- Whether the problem happens in the game or the editor, your operating system and whether you're on the [staging branch](/getting-started/staging-branch.md).
+- The steps to reproduce it, what you expected and what happened instead.
+- The game, map or project you used. If a particular asset causes the problem, include a small example you can share.
+- The log from the affected session. For graphics problems, include your GPU model and driver version.
 
-# Error Logs
+## Error logs
 
-It's often really helpful to us to have your log to work out what's going on. If you get any errors, these will be printed in the log file along with their stack trace, and any other messages.
+Choose **Help > Open Log Folder** in the editor. You can also right-click s&box in Steam, choose **Manage > Browse local files** and open the `logs` folder.
 
-They're written to the `logs` folder inside your s&box installation directory, the quickest way to get to this is by right-clicking s&box in Steam.
+![Opening the installation folder from Steam](./images/error-logs.png)
 
-![](./images/error-logs.png)
+The game writes to `sbox.log` and the editor writes to `sbox-dev.log`. If you've restarted since the error, check the dated logs for the right session. Review the log for private information before attaching it to a public issue.
 
-The last 10 are kept, the latest one is always called `sbox.log` (or `sbox-dev.log` for the editor). Find the right one for the session and attach this to your issue on GitHub.
+If you're pasting an error from the console, include the stack trace as text so we can search it.
 
+## Hard crashes
 
+If the game or editor closes unexpectedly, include the time of the crash and your SteamID64 so we can find the matching crash report. Steps to reproduce the crash help us narrow down the cause.
 
-:::warning
-An error message on its own is usually not very useful. If you can provide a stack trace too, by either uploading the log or copy/pasting from the console (by clicking the error in the in-game console), it'll make things much easier to diagnose.
-
-
-Please **don't** upload screenshots of the console, they aren't useful.
-
-:::
-
-# Hard Crashes
-
-When you get a hard crash (the game or editor exits on its own) then the crash log is generally automatically generated and uploaded to our backend.
-
-While these crash logs are useful in revealing the problem, sometimes it's not obvious. If you have found a way to reproduce the crash, that's really useful, please make an issue. If the crash needs a specific asset to cause the crash, please provide that too.
-
-Finally, please provide your 64-bit steamid (steamID64); this lets us look up your crash dumps very easily. You can use websites [like](https://steamid.io/) [these](https://www.steamidfinder.com/) to find it.
-
-# Common Errors
-
-Check that your computer meets the [System Requirements](/getting-started/system-requirements.md), including 64-bit Windows 10 or later, 16 GB RAM, and the listed processor and graphics requirements.
+## Common errors
 
 ### Steam Not Found
 
-![](./images/steam-not-found.png)
+![Steam Not Found error](./images/steam-not-found.png)
 
-This tends to happen when you've got a Steam emulator on your system from pirating games, naughty.
+Start Steam, sign in and launch the game or editor from your Steam library. If it still fails, restart Steam and verify the app's installed files.
 
 ### Failed to initialize Vulkan
 
-![](./images/failed-to-initialize-vulkan.png)
+![Vulkan initialization error](./images/failed-to-initialize-vulkan.png)
 
-Check your graphics card against the [System Requirements](/getting-started/system-requirements.md) and install the latest drivers from its manufacturer.
+Check the [minimum GPU requirements](/getting-started/system-requirements.md). Your graphics driver needs to support Vulkan 1.3. Update the driver for the GPU running s&box. If your laptop has both integrated and dedicated graphics, check both drivers.
 
-If you are on a laptop, make sure your drivers are up to date for your integrated and dedicated graphics.
+### Linux and Proton
 
-### Proton Errors
-
-If something is working on Windows but doesn't work on Proton, tell the Proton team
-
-<https://github.com/ValveSoftware/Proton/issues/4940>
+The game and editor have native Linux builds. If you've forced Proton in Steam, clear the override under **Properties > Compatibility** and try again. If the problem also happens on the native build, include your distribution and driver version in the report.

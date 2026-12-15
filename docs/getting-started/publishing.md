@@ -2,10 +2,16 @@
 title: "Publishing"
 icon: "☁️"
 created: 2026-10-27
-updated: 2026-10-27
+updated: 2026-12-15
 ---
 
 # Publishing
+
+Open the project menu in the editor's title bar and choose **Publish..** to share your project on the Steam Workshop.
+
+- For a **game**, review the files included in the upload using the publishing wizard.
+- For an **addon**, use the [Workshop Publisher](/getting-started/project-types/addon-project.md#publishing) to create or update the item for your target game.
+- To share a folder of editable assets with other creators, [publish an asset pack](/assets/asset-workshop.md#publish-a-pack) from the Asset Browser.
 
 ## Only Publish Referenced Assets
 

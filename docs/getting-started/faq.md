@@ -2,33 +2,37 @@
 title: "FAQ"
 icon: "ℹ️"
 created: 2024-02-13
-updated: 2026-11-25
+updated: 2026-12-15
 ---
 
 # FAQ
 
 ## How do I get it?
 
-[s&box is available on Steam](https://store.steampowered.com/app/590830/sbox/) for $10.
+s&box is free to play. [Get it on Steam](https://store.steampowered.com/app/590830/sbox/). If you want to make a game or addon, [install the editor](/getting-started/installation.md) from the **Tools** section of your Steam library.
 
-## Are you using workshop?
+## What can I make?
 
-Yes. The s&box menu uses Steam Workshop to help players find games and maps. Games, maps and addons are all published to the Workshop.
+Start a [game project](/getting-started/project-types/game-project.md) to make your own game. To add a map, tool or other content to an existing game, including Sandbox Mode, start an [addon project](/getting-started/project-types/addon-project.md).
 
-## Why not Unity? Why not UE?
+## Do I need to know C#?
 
-We're sentimental about the Source engine. Source 2 has a beautiful renderer and brings the engine up to date with tools like ModelDoc and Animgraph.
+You can build a scene with the editor's built-in components and use [ActionGraph](/actiongraph/index.md) for visual scripting. For custom game logic, write [C# components](/scene/components/index.md). Addons can also use [script files](/code/scripting/script-files.md).
 
-It would have been cheaper and easier to do this all on Unity or UE, but we would have loved it less.
+## Does s&box use Steam Workshop?
 
-## Will creators be able to monetize?
+Yes. Players can find games, maps and addons on the [Steam Workshop](https://steamcommunity.com/app/590830/workshop/). You can also share folders of source assets with other creators through the [Asset Workshop](/assets/asset-workshop.md).
 
-Yes. It's integral. We owe our entire business to the fact that Valve let us monetize. 
+## Can I earn money from my game?
 
-Right now there are two ways for our creators to make money. You can [make a cosmetic item](https://sbox.game/ugc/clothing?sort=thumbsup), which then goes for sale in game and you get a cut of it via Steam Workshop. Or you can make a game and [get a cut of the playfund](/getting-started/monetization.md).
+If your package has a **PlayFund** page on sbox.game, you can [apply to the Play Fund](/getting-started/monetization.md). We review each application before it can earn money.
 
-We want to be careful about pushing further. We want you to be able to charge for whatever you want, but we also don't want everything to become pay-to-win like on other platforms.
+You can also [submit clothing to the Steam Workshop](/assets/clothing/publishing-clothing.md#publishing-to-steam-workshop) for consideration in the store.
 
-## So is it an engine, or a platform?
+## Can I release my game separately?
 
-It's everything. An [explanation was posted on this blog here](https://sbox.game/news/july-update-97c0fa3c/explaining-sbox).
+Yes. Standalone distribution is in preview and requires approval from Valve and a license from Facepunch. See [Exporting Standalone](/exporting/index.md) before planning a release.
+
+## Can I run it on Linux?
+
+Yes. The game and editor both run natively on Linux. Check the [system requirements](/getting-started/system-requirements.md) for supported hardware and drivers.

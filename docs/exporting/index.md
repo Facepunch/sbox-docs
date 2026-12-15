@@ -2,7 +2,7 @@
 title: "Exporting Standalone"
 icon: "🧍"
 created: 2025-10-10
-updated: 2026-10-23
+updated: 2026-12-15
 ---
 
 # Exporting Standalone
@@ -18,7 +18,7 @@ Export your game as a standalone executable and distribute it outside of the s&b
 
 * **Steam and beyond** - release on other storefronts, provided your game releases on Steam first or at the same time
 * **No Facepunch royalties** - Facepunch takes no engine royalties or revenue share. Steam's standard terms and revenue share still apply
-* **Open source engine** - full access to the engine source code
+* **Engine source** - the [public repository](https://github.com/Facepunch/sbox-public) includes the C# engine and tools, with prebuilt native binaries
 * **PC Only** - we don't have any console or mobile exports right now, this could always change in the future
 * **Full .NET access** - no code whitelist, use any .NET API
 

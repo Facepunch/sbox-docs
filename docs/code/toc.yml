@@ -5,5 +5,3 @@ items:
   href: code-basics/
 - name: Scripting
   href: scripting/
-- name: Libraries
-  href: libraries.md

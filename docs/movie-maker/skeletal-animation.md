@@ -2,7 +2,7 @@
 title: "Skeletal Animation"
 icon: "🦴"
 created: 2025-11-17
-updated: 2025-11-26
+updated: 2026-12-15
 ---
 
 # Skeletal Animation
@@ -74,7 +74,7 @@ You can find the generated tracks nested under *Parameters* in the track list, a
 
 ### AnimGraph Parameters to Bones
 
-If you want to have more fine-grained control over how your character moves, you'll need to bake its animation into bone tracks. As always, select the time range you want to bake, then select *AnimGraph Parameters to Bones* in the context menu. Now you're ready to move on to the [Manipulating Poses](#h-manipulating-poses) section.
+If you want to have more fine-grained control over how your character moves, you'll need to bake its animation into bone tracks. As always, select the time range you want to bake, then select *AnimGraph Parameters to Bones* in the context menu. Now you're ready to move on to the [Manipulating Poses](#manipulating-poses) section.
 
 
 ![Baking animation to bones](./images/baking-animation-to-bones.mp4)

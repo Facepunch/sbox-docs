@@ -2,18 +2,16 @@
 title: "Scene"
 icon: "🪑"
 created: 2023-11-14
-updated: 2026-04-10
+updated: 2026-12-15
 ---
 
 # Scene
 
-S&box uses a scene system, similar to Godot and Unity. Scenes are JSON files on disk that are fast to load and switch between.
-
-Everything in your game is built from Scenes, GameObjects, and Components working together.
+A scene describes a game world. Place GameObjects in it and add components to give them behaviour. The editor saves the hierarchy and component settings as JSON in a `.scene` file.
 
 ## [Scenes](/scene/scenes/index.md)
 
-A Scene is your game world. Everything that renders and updates at one time should be in a scene. Scenes can be saved to disk, loaded, and switched between at runtime.
+Find the current scene, look up objects by ID and switch levels at runtime.
 
 ## [GameObjects](/scene/gameobject.md)
 
@@ -21,7 +19,7 @@ A scene contains GameObjects: world objects with a position, rotation, and scale
 
 ## [Components](/scene/components/index.md)
 
-GameObjects contain Components that provide modular functionality. A ModelRenderer renders a model, a BoxCollider makes it solid. You create games by programming new Components.
+Add built-in components such as `ModelRenderer` and `BoxCollider`, or write your own in C#.
 
 ## [GameObjectSystem](/scene/gameobjectsystem.md)
 

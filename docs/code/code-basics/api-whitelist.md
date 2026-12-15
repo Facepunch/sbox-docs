@@ -2,7 +2,7 @@
 title: "Api Whitelist"
 icon: "🛡️"
 created: 2025-07-17
-updated: 2025-07-18
+updated: 2026-12-15
 ---
 
 # Api Whitelist
@@ -11,7 +11,7 @@ We prevent access to classes and functions that could be used maliciously by whi
 
 When playing s&box, any code that doesn't pass these checks **will not** be loaded. In the editor, the compiler will generate an error: `SB1000: 'x' is not allowed when whitelist is enabled`.
 
-Editor code, including libraries, doesn't have to follow these restrictions. If you are developing a standalone game, you can opt out, but you won't be able to publish to the platform while the whitelist is disabled. 
+[Editor code](/editor/editor-project.md) can use APIs outside the whitelist. If you are developing a standalone game, you can opt out, but you won't be able to publish to the platform while the whitelist is disabled.
 
 
 ## Reporting a False Positive

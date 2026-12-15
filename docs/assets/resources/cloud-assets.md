@@ -2,57 +2,45 @@
 title: "Cloud Assets"
 icon: "☁️"
 created: 2024-12-17
-updated: 2024-12-17
+updated: 2026-12-15
 ---
 
 # Cloud Assets
 
-There is a large selection of Assets (Textures, Models, Sounds, etc) available to use on sbox.game, and you can use them without needing to think about downloading the files/mounting the content/etc.
+You can reference an individual model, material or sound from sbox.game in the editor or from C#. For an editable folder of source files, use the [Asset Workshop](/assets/asset-workshop.md).
 
-# Cloud Browser
+## In the editor
 
-The Cloud Browser allows you to instantly drag any Asset directly into your scene to be used in your game right away. It will download all necessary assets behind-the-scenes and cache them so you don't need to worry about downloading them each time. This is the quickest and easiest way to reference Cloud Assets
+Drag a model or material from the Cloud Browser into your scene. The editor downloads and caches the files it needs.
 
-![Using the Cloud Browser to add different Models/Materials to a Scene 1882x896](./images/using-the-cloud-browser-to-add-different-models-materials-to.mp4)
+![Dragging models and materials from the Cloud Browser into a scene](./images/using-the-cloud-browser-to-add-different-models-materials-to.mp4)
 
-# Referencing in Code via Properties
-
-If you expose your variables as Properties on a Component or GameResource, you can use the Cloud Browser to reference an Asset and it will be treated just as a local Asset would.
+Expose a property on a component or GameResource to choose a local or cloud asset in the Inspector.
 
 ```csharp
-public Model MyModel { get; set; } // Can reference a Local Model OR a Cloud Model
+[Property] public Model MyModel { get; set; }
 ```
 
-# Referencing in Code via Ident
+## Include an asset at compile time
 
-If you know the ident/url of a cloud asset, you can use the `Cloud.*` functions to directly reference them.
+If you know the asset's identifier when writing the code, pass a string literal to `Cloud.Model`.
 
 ```csharp
-MyModel = Cloud.Model( "facepunch.w_usp" ); // Dot notation
-MyModel = Cloud.Model( "facepunch/w_usp" ); // Slash notation
-MyModel = Cloud.Model( "https://sbox.game/facepunch/w_usp" ); // The direct URL to the Asset
+var model = Cloud.Model( "facepunch.box" );
 ```
 
-These assets are downloaded during code compilation, so everything is treated like a local model behind the scenes. These assets will be shipped as part of your package, meaning if a model is changed later on, it won't update until you re-publish your package.
+The compiler downloads the asset and your package ships with that copy. If the creator updates the model, you'll need to rebuild and republish to ship the change.
 
-# Mounting Cloud Assets at Runtime
+## Load an asset at runtime
 
-Sometimes you might need to download and mount certain resources from sbox.game at runtime. Maybe you're making a GMod style game with spawnable props, or maybe you're procedurally generating something.
+If a player chooses a model at runtime, pass its package identifier to `Cloud.Load<Model>` in an async method. This downloads and mounts the package and loads its primary asset.
 
 ```csharp
-static async Task<Model> DownloadModel( string packageIdent )
-{
-  var package = await Package.Fetch( packageIdent, false );
-  if( package == null || package.Revision == null )
-  {
-    // Package not found
-    return null;
-  }
-  // If the package was found, mount it (download the content)
-  await package.MountAsync();
-  
-  // Get the path to the primary asset (vmdl for Model, vsnd for Sound, etc.)
-  var primaryAsset = package.GetMeta( "PrimaryAsset", "" );
-  return Model.Load( primaryAsset );
-}
+var model = await Cloud.Load<Model>( packageIdent );
+if ( model is null )
+    return;
+
+renderer.Model = model;
 ```
+
+Here `renderer` is a `ModelRenderer`. The load can return `null` if the package is unavailable or doesn't contain a model.

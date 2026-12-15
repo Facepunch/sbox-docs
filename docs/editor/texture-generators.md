@@ -2,7 +2,7 @@
 title: "Texture Generators"
 icon: "🖍️"
 created: 2025-01-25
-updated: 2025-06-15
+updated: 2026-12-15
 ---
 
 # Texture Generators
@@ -66,6 +66,4 @@ This is also useful if you're not going to ship the texture generator with your 
 
 # Code Location
 
-If you need your texture generator to run at runtime, because you're not caching to disk, then you should put it in your game code.
-
-If you only need it to run in the editor - then you can put it in your editor project (or library).
+Put the generator in your game code if you need to generate textures at runtime. If it only runs in the editor, put it in your [editor project](/editor/editor-project.md).

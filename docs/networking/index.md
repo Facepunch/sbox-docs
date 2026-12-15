@@ -2,7 +2,7 @@
 title: "Networking & Multiplayer"
 icon: "🧑‍🤝‍🧑"
 created: 2023-11-24
-updated: 2026-09-04
+updated: 2026-12-15
 ---
 
 # Networking & Multiplayer
@@ -71,7 +71,7 @@ Let the host adjust what an individual connection is allowed to do.
 
 Tools and tricks for testing your game without a second player on hand.
 
-### [Dedicated Servers](/networking/dedicated-servers/)
+### [Dedicated Servers](/networking/dedicated-servers/index.md)
 
 Install, configure, and run standalone s&box servers.
 

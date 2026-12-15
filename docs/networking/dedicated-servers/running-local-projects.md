@@ -2,17 +2,25 @@
 title: "Running Local Projects"
 icon: "📂"
 created: 2025-07-09
-updated: 2025-07-09
+updated: 2026-12-15
 ---
 
 # Running Local Projects
 
-When running a dedicated server - you have the option of running an entirely local project as the game. I.e:
+Pass the full path to your game's `.sbproj` file to `+game` when starting a [dedicated server](/networking/dedicated-servers/index.md). Use the actual project filename, including the extension.
 
-`+game c:/git/sbox-mygame/.sbproj`
+## Windows
 
-Assets will still be fetched from the cloud version of the game - and stuff that is missing will be sent directly from the server to clients, including code. 
+```powershell
+.\sbox-server.exe +game "C:\Projects\My Game\mygame.sbproj"
+```
 
-# What about Serverside Code?
+## Linux
 
-This is the **only opportunity** for running serverside code which can be safely hidden from clients. When publishing a game, we'll strip out serverside code - this gives you the control, via your own servers.
+```bash
+./sbox-server +game "/home/me/projects/mygame/mygame.sbproj"
+```
+
+The server loads your local project. Clients can download missing assets from the server and hotload changes to shared game code.
+
+See [Serverside Code](/networking/dedicated-servers/serverside-code.md) for code that should run only on your server.

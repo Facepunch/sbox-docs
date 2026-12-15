@@ -2,7 +2,7 @@
 title: "Resources"
 icon: "📦"
 created: 2024-12-17
-updated: 2026-08-03
+updated: 2026-12-15
 ---
 
 # Resources
@@ -15,7 +15,7 @@ Define your own asset types as GameResources, and load them at runtime.
 
 ## [Cloud Assets](/assets/resources/cloud-assets.md)
 
-Reference and mount assets from sbox.game without shipping the files yourself.
+Include a cloud asset when you publish or download it at runtime by its package identifier.
 
 ## [GameResource Extensions](/assets/resources/gameresource-extensions.md)
 

@@ -2,7 +2,7 @@
 title: "Addon Project"
 icon: "🧩"
 created: 2024-10-03
-updated: 2026-11-18
+updated: 2026-12-15
 ---
 
 # Addon Project
@@ -36,7 +36,7 @@ An addon is published as a whole, the same way you publish a game: open the proj
 ![](./images/publishing.png)
 
 - **Workshop item**: choose **Create new item** the first time. After that, pick the existing item to update it.
-- **Icon**: the image shown on the Workshop. Choose a `.png` or `.jpg`.
+- **Preview image**: the image shown on the Workshop. Choose a `.png` or `.jpg`.
 - **Title**: the item's name on the Workshop.
 - **Visibility**: Public, Friends only, Private or Unlisted. A new item starts as Unlisted.
 - **Addon types**: shown when the target game defines addon types. Pick the ones that describe your addon so players can find it.
@@ -45,6 +45,6 @@ An addon is published as a whole, the same way you publish a game: open the proj
 Press **Create item** for a new item, or **Upload update** for an existing one. When the upload finishes you can open the item's Workshop page from the same window.
 
 :::info
-Publishing a single asset, such as one model or map, still works as it always has. That is separate from publishing an addon.
+To share source assets for others to use in their own projects, [publish an asset pack](/assets/asset-workshop.md#publish-a-pack) from the Asset Browser.
 
 :::

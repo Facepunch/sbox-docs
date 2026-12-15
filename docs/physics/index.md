@@ -2,12 +2,14 @@
 title: "Physics"
 icon: "⚡"
 created: 2026-04-10
-updated: 2026-04-11
+updated: 2026-12-15
 ---
 
 # Physics
 
-S&box includes a full 3D and 2D physics system powered by the Source 2 engine, with great performance and stability. Rigidbodies, colliders, joints, raycasting, and trigger volumes are all usable through Components on GameObjects.
+Add a collider to a [GameObject](/scene/gameobject.md) to define its shape. Add a `Rigidbody` to let gravity and collisions move it. Use joints to constrain movement between bodies.
+
+[Your First Project](/getting-started/first-project.md) shows how to apply an impulse to a cube when you press a button.
 
 ## In This Section
 

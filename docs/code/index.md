@@ -2,12 +2,12 @@
 title: "Code"
 icon: "💼"
 created: 2025-06-15
-updated: 2026-11-15
+updated: 2026-12-15
 ---
 
 # Code
 
-S&box games are written in C#. The engine features a hotload system that compiles and applies your code changes within milliseconds, so you can iterate without restarting.
+Write game logic in C# and attach it to GameObjects as [components](/scene/components/index.md). When you save a file, [hotloading](/code/advanced-topics/hotloading.md) lets you test most changes without restarting the game.
 
 ## [Code Basics](/code/code-basics/index.md)
 
@@ -20,7 +20,3 @@ Run C#-like scripts at runtime and load hotloadable `.csx` assets.
 ## [Advanced Topics](/code/advanced-topics/index.md)
 
 Code generation, hotloading internals, and unit testing.
-
-## [Libraries](/code/libraries.md)
-
-How to use and create reusable code libraries for your projects.

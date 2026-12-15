@@ -2,7 +2,7 @@
 title: "Editor"
 icon: "🔩"
 created: 2023-12-29
-updated: 2026-04-10
+updated: 2026-12-15
 ---
 
 # Editor
@@ -13,13 +13,17 @@ The s&box editor is your workspace for building games: scene editing, asset mana
 
 Visual scripting system for creating logic without writing code.
 
+## [Asset Workshop](/assets/asset-workshop.md)
+
+Browse, install and publish packs of editable project files.
+
 ## [Editor Tools](/editor/editor-tools/index.md)
 
 Custom tools you can build to extend the editor for your game's needs.
 
 ## [Mapping](/editor/mapping/index.md)
 
-Hammer-based map creation with brushwork, props, lights, and GameObjects.
+Build and texture level geometry directly in a scene. For existing Hammer content, see [Hammer Maps](/scene/maps/index.md).
 
 ## [Model Editor](/editor/model-editor.md)
 

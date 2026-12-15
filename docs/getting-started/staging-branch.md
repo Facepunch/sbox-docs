@@ -2,7 +2,7 @@
 title: "Staging Branch"
 icon: "🧪"
 created: 2026-05-27
-updated: 2026-05-27
+updated: 2026-12-15
 ---
 
 # Staging Branch
@@ -26,7 +26,7 @@ Repeat these steps for both the game and the editor if you want the staging vers
 
 ## Reporting Feedback & Bugs
 
-For any feedback and bugs you might find along the way, report them on the [sbox-public issue tracker](https://github.com/Facepunch/sbox-public). This ensures we collect the important information to help us fix it.
+For any feedback and bugs you might find along the way, report them on the [sbox-public issue tracker](https://github.com/Facepunch/sbox-public/issues). This ensures we collect the important information to help us fix it.
 
 To take part in more discussion, join [discord.gg/sbox](https://discord.gg/sbox) and stay updated on staging changes.
 

@@ -1,4 +1,6 @@
 items:
+- name: Asset Workshop
+  href: asset-workshop.md
 - name: Clothing
   href: clothing/
 - name: File System

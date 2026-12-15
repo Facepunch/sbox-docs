@@ -2,26 +2,20 @@
 title: "Tonemapping"
 icon: "☀️"
 created: 2025-06-10
-updated: 2025-10-02
+updated: 2026-12-15
 ---
 
 # Tonemapping
 
-# What is it
+Tonemapping converts high dynamic range (HDR) scene colours into a range your display can show. Run a post-processing effect before tonemapping if it needs the full brightness range, or afterwards to work with the result.
 
-In s&box, tonemapping is a built-in post-processing effect that remaps HDR colors for display, which by default can appear dark until tuned. You can run other post-processing effects before or after tonemapping to use a full HDR buffer, or to use the resulting LDR buffer respectively.
-
-s&box supports multiple different tonemappers, each with different ways of mapping HDR content to LDR, which affect the appearance of your scene. You can pick whichever you prefer.
-
-## How to use it
-
-On your camera GameObject, add a Tonemapping component.
+Add **Tone Mapping** to the GameObject with your camera. Choose a **Mode** to change how highlights and shadows appear.
 
 ## Properties
 
-The s&box tonemapping component supports the following properties:
-
-* **Mode**: the tonemapping operator algorithm (e.g., Reinhard, ACES).
+* **Mode** selects a built-in curve. The default is **Hable Filmic**.
+* **Exposure Method** selects RGB or luminance for Hable Filmic.
+* **Curve Material** lets a custom material map HDR colours to display-linear colours in place of the built-in curve.
 * **Auto Exposure**
   * **Auto Exposure Enabled**: toggles automatic exposure adaptation.
   * **Minimum Exposure**: lower bound for exposure when auto exposure is active.
@@ -31,39 +25,32 @@ The s&box tonemapping component supports the following properties:
 
 ## Modes
 
-The s&box tonemapping component has the following modes available:
+### Hable Filmic
 
-### Hable Filmic ![Hable Filmic on Construct with default exposure settings](./images/hable-filmic-on-construct-with-default-exposure-settings.png)
+![Hable Filmic on Construct with default exposure settings](./images/hable-filmic-on-construct-with-default-exposure-settings.png)
 
-Source 2's default tonemapper. Preserves detail in dark areas well, but loses punchiness in brighter areas.
+Preserves detail in shadows and gives bright areas a softer appearance than ACES.
 
+### ACES
 
-
-
-### ACES ![ACES on Construct with default exposure settings](./images/aces-on-construct-with-default-exposure-settings.png)
+![ACES on Construct with default exposure settings](./images/aces-on-construct-with-default-exposure-settings.png)
 
 Filmic, very punchy, and has very high levels of contrast.
 
+### Reinhard-Jodie
 
-
-
-
-### Reinhard-Jodie ![Reinhard-Jodie on Construct with default exposure settings](./images/reinhard-jodie-on-construct-with-default-exposure-settings.png)
+![Reinhard-Jodie on Construct with default exposure settings](./images/reinhard-jodie-on-construct-with-default-exposure-settings.png)
 
 Low contrast, but good for most environments.
 
+### Linear
 
-
-
-
-### Linear ![Linear on Construct with default exposure settings](./images/linear-on-construct-with-default-exposure-settings.png)
+![Linear on Construct with default exposure settings](./images/linear-on-construct-with-default-exposure-settings.png)
 
 Unbiased and only applies exposure.
 
+### AgX
 
-
-
-
-### AgX ![AgX on Construct with default exposure settings](./images/agx-on-construct-with-default-exposure-settings.png)
+![AgX on Construct with default exposure settings](./images/agx-on-construct-with-default-exposure-settings.png)
 
 The same tonemapper used by Blender. Similar saturation and detail to ACES, but lifts darker areas slightly more. Great for outdoor areas.

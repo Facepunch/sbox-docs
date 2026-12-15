@@ -2,17 +2,17 @@
 title: "Getting Started"
 icon: "🌱"
 created: 2025-06-30
-updated: 2025-08-27
+updated: 2026-12-15
 ---
 
 # Getting Started
 
 In this article you'll find out:
 
-* [How to open the Movie Maker editor](#h-movie-editor)
-* [What is a Movie Player](#h-movie-player)
-* [What is a Movie Resource](#h-movie-resources)
-* [What is a Track](#h-tracks)
+* [How to open the Movie Maker editor](#movie-editor)
+* [What is a Movie Player](#movie-player)
+* [What is a Movie Resource](#movie-resources)
+* [What is a Track](#tracks)
 
 # Movie Editor
 

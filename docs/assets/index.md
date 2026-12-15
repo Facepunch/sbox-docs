@@ -2,12 +2,16 @@
 title: "Assets"
 icon: "🎎"
 created: 2025-06-15
-updated: 2026-10-23
+updated: 2026-12-15
 ---
 
 # Assets
 
 Assets are the building blocks of your game: models, materials, sounds, textures, and custom resources. S&box provides tools for creating, importing, managing, and distributing assets.
+
+## [Asset Workshop](/assets/asset-workshop.md)
+
+Install editable asset packs or publish a folder of source files for other creators.
 
 ## [Clothing](/assets/clothing/index.md)
 

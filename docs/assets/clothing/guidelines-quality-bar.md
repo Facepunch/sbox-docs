@@ -336,14 +336,6 @@ If you are updating existing clothing made for the retired Citizen, the conversi
 ---
 
 
-## Tips and Advice 🫂
+## Get feedback
 
-
-We understand this is a lot to take in, to read through; there are a lot of requirements to follow, and a lot of information to digest.
-
-If you find yourself lost, are in need advice, or seek an answer to a question, you can find help in the [**offical s&box Discord**](https://discord.com/invite/sbox) or the [**community cosmetic Discord**](https://discord.com/invite/4jr2mn88).
-
-This is one of the best ways spaces to reach out to other creators and the s&box development team.
-
-
-### **Good luck, and have fun!**
+For feedback on your clothing, ask in the [official s&box Discord](https://discord.gg/sbox). When you're ready, [publish your clothing to the Steam Workshop](/assets/clothing/publishing-clothing.md#publishing-to-steam-workshop).

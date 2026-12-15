@@ -2,7 +2,7 @@
 title: "Creating Terrain"
 icon: "📄"
 created: 2024-07-18
-updated: 2026-09-03
+updated: 2026-12-15
 ---
 
 # Creating Terrain
@@ -19,11 +19,13 @@ Once you've created a Terrain GameObject it comes with a blank Terrain asset whi
 
 In the inspector window with the Terrain GameObject selected you can set how large you want your terrain to be under the **Settings** tab.
 
-| **Resolution** | The size of your heightmap, from 256 x 256 up to 8192 x 8192 (default 512 x 512).Higher values increase VRAM usage drastically for combined heightmap and control maps:2048 x 2048 = 24MB4096 x 4096 = 96MB8192 x 8192 = 384MB |
-|----------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **Terrain Size** | The uniform world size of the width and length of the terrain in inches (default 20000).A smaller size gives more precision at the reduction of overall size.<br>A larger size gives more overall size at the reduction of precision. |
-| **Terrain Height** | The maximum height your terrain will be in inches (default 10000).The higher this is the less precision you get at lower values.                                                         |
+| Setting | What it controls |
+| --- | --- |
+| **Resolution** | The heightmap dimensions, from 256 × 256 to 8192 × 8192. The default is 512 × 512. Changing the resolution resamples the existing terrain. |
+| **Terrain Size** | The width and length in inches. The default is 20,000. A larger terrain at the same resolution spreads the samples farther apart. |
+| **Terrain Height** | The maximum height in inches. The default is 10,000. A larger range gives you less precision for small height changes. |
 
+Doubling the resolution in both directions uses four times as much memory. The heightmap and control map together take about 24 MiB at 2048 × 2048, 96 MiB at 4096 × 4096 and 384 MiB at 8192 × 8192.
 
 ![Create New Terrain - Terrain Inspector](./images/create-new-terrain-terrain-inspector.png)
 

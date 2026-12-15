@@ -2,29 +2,54 @@
 title: "Your First Project"
 icon: "🚀"
 created: 2026-04-09
-updated: 2026-04-09
+updated: 2026-12-15
 ---
 
 # Your First Project
 
-The best way to learn is to do. Open the s&box editor and on the welcome screen, choose New Project. Create a Game - Empty project.
+Make a cube jump when you press a button. You'll use a physics object from the starter scene and add one C# component.
 
-![](./images/creating-a-project.png)
+## Create a game
 
-## Creating Game Objects
+Open the [s&box editor](/getting-started/installation.md), choose **New Project** and select **Game - Empty**. Give your game a title, choose a location and click **Create**.
 
-Once open you have an empty scene. You can experiment by creating GameObjects by right clicking the tree on the left, and selecting an object type to create.
+![Game - Empty selected in the project window](./images/creating-a-project.png)
 
-## Creating Components
+Open `scenes/minimal.scene` in the Asset Browser if it isn't already open. Select **Cube** in the Hierarchy and look at its components in the Inspector.
 
-After that, try to **make a GameObject** that you can control by creating a custom component by selecting **Add Component** on the GameObject inspector and typing in a name. The file should open in Visual Studio.
+- **Model Renderer** draws the cube.
+- **Collider - Box** gives it a collision shape.
+- **Rigid Body** lets gravity act on it.
 
-## Player Input
+## Make the cube jump
 
-Use the [Input section of this site](/gameplay/input/index.md) to figure out how to read keys, and change the `WorldPosition` depending on which keys are being pressed.
+Create `JumpingCube.cs` in your project's `Code` folder and save the following code.
 
-After that, maybe control the position of the camera too, either by parenting it to your object, or by setting the position directly using `Scene.Camera.WorldPosition`.
+```csharp
+using Sandbox;
 
-:::success
-Congratulations - you just learned the basics of GameObjects and Components. You're a game developer now.
-:::
+public sealed class JumpingCube : Component
+{
+    protected override void OnUpdate()
+    {
+        if ( !Input.Pressed( "Jump" ) )
+            return;
+
+        var body = GameObject.GetComponent<Rigidbody>();
+        if ( body.IsValid() )
+            body.ApplyImpulse( Vector3.Up * body.Mass * 250f );
+    }
+}
+```
+
+Select **Cube** again, click **Add Component** and search for **Jumping Cube**. Add it and save the scene.
+
+## Try it
+
+Press **Play**, click inside the game view and press **Jump** (Space by default). The cube should pop up and fall back onto the plane. Each press gives it another push, even in midair.
+
+`OnUpdate` runs every frame. [Input.Pressed](/gameplay/input/index.md) returns true once per press. Multiplying the impulse by the body's mass gives heavy and light cubes the same change in speed.
+
+While the game is running, change `250f` to `350f` and save the file. Let the cube land, then press Jump again. It should go higher. That's [hotloading](/code/advanced-topics/hotloading.md).
+
+Next, [explore the scene](/getting-started/explore-engine.md) and try the component on another object.
