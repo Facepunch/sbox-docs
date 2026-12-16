@@ -9,7 +9,7 @@ updated: 2026-12-16
 
 Build a material or a camera effect by connecting nodes. Open **Tools > ShaderGraph** in the editor, or double-click a graph in the Asset Browser.
 
-![Weathering controls a patina mask and copper finish. The preview shows the resulting metal surface.](./images/shader-graph-editor.png)
+![Weathering controls a patina mask and copper finish. The preview shows the resulting metal surface.](./images/weathered-copper.png)
 
 **[Make your first material](/rendering/shader-graph/getting-started.md)** takes you from an empty graph to a two-color pattern you can apply to a model.
 
