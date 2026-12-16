@@ -2,63 +2,62 @@
 title: "Getting Started"
 icon: "🌱"
 created: 2025-08-20
-updated: 2026-12-15
+updated: 2026-12-16
 ---
 
 # Getting Started
 
-Shader Graph is a visual scripting language that compiles to shader code. This is great for those who have never touched shader languages as well as those who have deep shader knowledge and want to quickly and easily prototype a shader idea they have.
+Make a checkerboard with two adjustable colors. You can finish this example without importing any textures.
 
-# Shader Graph Editor
+## Create a surface graph
 
-You can open the Editor by creating a new Shader Graph asset and double clicking on it. Upon opening it, you will be met with 4 main sections:
+1. Open **Tools > ShaderGraph**.
+2. Choose **New Surface Graph**. If you already have a document open, use **File > New Surface Graph**.
+3. Save it as `checker.shdrgrph` in your project's `Assets/materials` folder.
 
-![](./images/shader-graph-editor.png)
+![The start screen offers blank graphs, functions and four templates.](./images/start.png)
 
+The large area on the left is the **canvas**. The **Surface Output** node tells the renderer what to draw. **Preview** shows the result. **Properties** changes with your selection. Click empty space to see the surface settings again.
 
-1. Preview - Where you can see your Shaders output update in real time. You can change the preview model/lighting to whatever you'd like.
-2. Properties - An inspector window that allows you to edit the properties of the Shader or any selected nodes.
-3. Graph - Where your nodes live. All graphs end with a "Material" node, which is where all your output values should eventually connect to.
-4. Output - Will display any errors or warnings that may be present within your Shader Graph. You can also view the Console, Undo History, or Node Palette via the other tabs.
+Choose **Unlit** in **Properties** so you can see the exact pattern without reflections or shadows.
 
-Each tab can be dragged around and re-positioned however you'd like, so feel free to customize it to your liking.
+## Build the pattern
 
-# Creating a Node
+Press **Shift+A** over the canvas, type a node's name and press **Enter**. Add **UV0**, **Float**, **Checker 2D**, two **Color** nodes and **Lerp**. You can also right-click empty space to open the picker.
 
-You can create any nodes that are available to you by simply right clicking anywhere in the Graph or by clicking and dragging nodes into the Graph from the Palette.
+Click the number on **Float** and enter `8`. Click the color swatches and choose contrasting colors. Try orange and dark blue. Press **F2** on each color node to give it a title like **Orange** or **Blue**.
 
-![](./images/creating-a-node.png) ![](./images/creating-a-node-1.png)
+Drag from an output on the right of one node to an input on the left of another. Use the main output of each Color node to pass the whole color.
 
+| From | To | Why |
+|---|---|---|
+| UV0 | Checker 2D → UV | Use the mesh's texture coordinates. |
+| Float | Checker 2D → Scale | Control the number of repeats. |
+| First Color | Lerp → A | Set the color where the pattern is 0. |
+| Second Color | Lerp → B | Set the color where the pattern is 1. |
+| Checker 2D → Result | Lerp → Fraction | Use the pattern to pick between the colors. |
+| Lerp → Result | Surface Output → Albedo | Draw the mixed color. |
 
+![The completed checker graph and its two-color pattern in Preview.](./images/checker.png)
 
+Double-click the **Checker 2D** output to see the black-and-white mask. Choose **Graph output** in Preview to return to the colored result. Change the Float to `4`. The squares should get larger.
 
+## Make a material
 
+1. Select the Float node. In **Properties**, set **Name** to `Tiles` and press **Enter**. This lets each material choose its own scale.
+2. Press **Ctrl+S**. Shader Graph writes `checker.shader` next to `checker.shdrgrph`.
+3. Choose **File > Create Material** and save `checker.vmat`.
+4. Select the material in the Asset Browser to change **Tiles** in the Inspector. Apply the material to a model in your scene.
 
+The graph defines the effect. The material stores a particular set of values. Create a second material from the same graph to use a different tile size without duplicating the graph.
 
-# Input/Output Types
+## Try a template
 
-Each node has a certain amount of inputs and outputs, each with their own types which are color-coordinated to determine if the value is a vector and how many components it has.
+Choose **File > New From Template**. Each template creates an editable graph.
 
-![](./images/input-output-types-1.png)
-
-* Float (Green) - A single floating-point value
-* Float2 (Purple) - A two-component vector (UV Coordinates, Screen Position)
-* Float3 (Blue) - A three-component vector (Positions, Normals, RGB)
-* Float4/Color (Yellow) - A four-component vector (RGBA, Positions with W)
-
-Some nodes may output a different type given the input types, depending on how the node chooses to handle such a thing. 
-
-![](./images/input-output-types-2.png) ![](./images/input-output-types.png)
-
-
-
-
-Notice how the Multiply node returns a green Float value by default (given it's two Float inputs), but when a Color is input, the output becomes a yellow Float4/Color.
-
-# Creating a Material
-
-Saving a Shader Graph generates a `.shader` file beside it. Right-click that shader in the Asset Browser and choose **Create Material**. Select the material to edit its [parameters](/rendering/shader-graph/variables.md) in the Inspector.
-
-Make shader changes in the graph. Saving it again overwrites the generated file.
-
-![](./images/creating-a-material.png)
+| Template | Try this |
+|---|---|
+| Textured Surface | Assign an image to **BaseColor** and adjust **Roughness**. |
+| Rim Light | Change **Tint** and orbit the model to see the bright edge. |
+| Weathered Metal | Change the noise scale and inspect the mask that blends the two finishes. |
+| Screen Tint | Change the tint of the camera image. [Use the effect in a scene](/rendering/shader-graph/post-processing.md). |

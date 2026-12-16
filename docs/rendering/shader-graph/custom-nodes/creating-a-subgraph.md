@@ -1,62 +1,45 @@
 ---
-title: "Creating a Subgraph"
-icon: "📦"
+title: "Reusable Functions"
+icon: "🧩"
 created: 2025-08-20
-updated: 2025-09-01
+updated: 2026-12-16
 ---
 
-# Creating a Subgraph
+# Reusable Functions
 
-Subgraphs are a collection of Shader Graph nodes that can be easily reused as a single node across other Shaders and even other Subgraphs. This is an easy way of develop custom Shader Graph Functions of your own.
+A function is a graph saved as a `.shdrfunc` asset. Add it to another graph and it behaves like a node. Each call can have different input values. Editing the function changes every call.
 
-# Creating a Subgraph
+## Turn a selection into a reusable node
 
-You can create an empty Shader Graph Function by creating a new Asset and selecting Shader -> Shader Graph Function
+1. Wire the nodes together in a working graph. Leave the values you want to supply from outside the selection.
+2. Select the operations or an existing group. Leave the graph output, public inputs, named parameters and parameter references outside the selection.
+3. Right-click a selected card and choose **Extract Selection to Function**, or use the same command under **Edit**.
+4. Save the function in your project's Assets folder. The graph now contains a call with the outside wires reconnected.
+5. In a different graph, choose **Edit > Add Function** and pick the file. Right-click a call and choose **Open Function** to edit it.
 
-![Creating an empty Subgraph](./images/creating-an-empty-subgraph.png)
+For example, select just **Checker 2D** and **Lerp** in the [first material](/rendering/shader-graph/getting-started.md). Keep the two colors, UV and scale outside so every call can provide its own pattern settings. [Grouping first](/rendering/shader-graph/custom-nodes/groups.md) lets you name the sockets before extracting.
 
-You can also create a Shader Graph Function from pre-existing nodes in a graph by selecting them all, right clicking, and selecting "Create Custom Node"
+If extraction asks you to connect an input, supply it explicitly. A shared input needs a single numeric default. An implicit UV or two destinations with different defaults cannot be represented by one such value.
 
-![Right clicking on pre-existing nodes to create a Subgraph from them](./images/right-clicking-on-pre-existing-nodes-to-create-a-subgraph-fr.png)
+## Start with a blank function
 
-# Subgraph Properties
+Choose **File > New Function**. For a simple mask control, make a function called `Invert Mask`. Connect its input to **One Minus** and the result to **Function Output**. Rename the input `Mask` and the output `Inverted`. Try a default of `0.25`. The preview should give you `0.75`.
 
-When no nodes are selected, you can edit the properties of the Subgraph itself, including it's Name, Description, Icon, and whether or not it should appear in the Node Library (If not, the node will not appear in the right click menu or the Palette)
+![A reusable mask function with an input, an operation and the function result.](../images/function.png)
 
+| To change | In the function |
+|---|---|
+| Inputs | At the top level press **Shift+A** and choose **Function Input**. Or drag from an empty input on an operation into space and choose **Function Input** to match its width. |
+| Name, type or default | Select the input and edit Properties. Use one component for a mask, two for UVs, three for RGB and four for RGBA. |
+| Outputs | Drag an output into space and choose **Function Output**. Select **Function Output** or clear the selection to edit, resize or remove outputs. |
+| Preview | Map a result to a surface channel such as Albedo or Roughness. If nothing connected is mapped, the first connected result in priority order supplies Albedo. |
 
-![The Subgraph Properties](./images/the-subgraph-properties.png) ![The Custom Node appears when added to the Node Library](./images/the-custom-node-appears-when-added-to-the-node-library.png)
+Renaming an input or output keeps existing wires. A changed default affects calls that inherit it. A connected wire or an explicit override wins. For images, see [passing textures to functions](/rendering/shader-graph/textures.md#pass-a-texture-to-a-function).
 
+## Check the impact of a change
 
+**View > Find Function Usages** lists saved assets that use this function, including calls through other functions. Open a result to inspect it. Open previews follow unsaved changes across tabs.
 
+Saving a function regenerates affected shaders from the saved calling graphs. Unsaved edits in those tabs stay in place. Choose **File > Save All Open Graphs** to save the functions and then their callers together. Check the log if an externally edited shader was skipped.
 
-
-# Creating Outputs
-
-Every Subgraph has a "Result" node, which is similar to the "Material" output node from regular Shader Graphs. However in a Subgraph you can define as many outputs as you want via the Properties panel, and can even choose which outputs to display in the Preview tab.
-
-
-![Creating an Output called "Output", and previewing it as the Albedo of the Preview tab 1380x770](./images/creating-an-output-called-output-and-previewing-it-as-the-al.mp4)
-
-![The Output as seen on the Custom Node](./images/the-output-as-seen-on-the-custom-node.png)
-
-# Creating Inputs
-
-To create an input that is exposed on the resulting Subgraph Node, you can create a "Subgraph Input" node,
-
-!["Tint" is a Color input, and "Intensity" is a Float input](./images/tint-is-a-color-input-and-intensity-is-a-float-input.png)
-
-![The properties for the "Tint" Subgraph Input](./images/the-properties-for-the-tint-subgraph-input.png)
-
-![The Inputs as seen on the Custom Node (with their default values)](./images/the-inputs-as-seen-on-the-custom-node-with-their-default-val.png)
-
-Setting "Is Required" to true will not pre-populate a default value, and will instead require you to connect another node for the Graph to compile.
-
-Order is used to ensure the correct order of the inputs on the left side of the resulting node.
-
-# Using Textures
-
-Any Texture nodes that are used in a Subgraph MUST be named in order to compile, as they cannot (currently) be baked with the shader. This is because any Material made using this shader needs to define any Textures used, and whoever is using your shader might not have the referenced Texture.
-
-When using a Subgraph Node, the default Texture can be changed via the Properties tab, alongside the unrequired Inputs.
-
-![The default Texture property exposed in the Properties tab when the Custom Node is selected](./images/the-default-texture-property-exposed-in-the-properties-tab-w.png)
+Undoing extraction restores the original nodes in the caller. The function file remains available for other graphs.

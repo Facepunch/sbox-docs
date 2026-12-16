@@ -1,40 +1,51 @@
 ---
-title: "Properties"
+title: "Surface Output"
 icon: "🔧"
 created: 2025-08-20
-updated: 2025-08-20
+updated: 2026-12-16
 ---
 
-# Properties
+# Surface Output
 
-There are a few basic properties that each Shader Graph has that affect the way the resulting Shader is drawn and how it can be used.
+A surface graph describes the material on a mesh. Click empty canvas space or select **Surface Output** to see **Shading Model** and **Blend Mode** in Properties. These choices apply to the whole graph. Each material using it can have its own [parameter values](/rendering/shader-graph/variables.md).
 
-![](./images/properties.png)
+## Choose a shading model
 
-# Blend Mode
+- **Lit** responds to the lights and environment. Start here for paint, wood, plastic and metal.
+- **Unlit** draws the color independently of scene lighting. It exposes Albedo, Opacity and Position Offset. Use it for a display or to inspect a pattern.
+- **Advanced** adds optional lighting inputs to Lit. Connect just the features the material needs.
 
-Determines whether or not the Shader should support Opacity, and how it should be handled.
+## Connect the surface
 
-![Blend mode comparison](./images/blend-mode-comparison.mp4)
+| Input | What to supply |
+|---|---|
+| Albedo | Base RGB color. For a painted object, use the paint color without baked highlights. |
+| Emission | Light emitted by the surface. Multiply a color by a number above 1 for a bright sign. |
+| Opacity | A mask or alpha channel. Choose Masked or Translucent to see it. |
+| Normal | A tangent-space direction. [Decode your normal map](/rendering/shader-graph/textures.md) first. |
+| Roughness | 0 gives sharp reflections. At 1 the highlights spread out. |
+| Metalness | Use 1 for bare metal and 0 for coatings, rust, wood or plastic. |
+| Ambient Occlusion | Use 1 for an exposed surface. Lower it in crevices to reduce indirect light. |
+| Position Offset | A world-space displacement for each vertex. Pixel-only operations cannot drive it. |
 
-* Opaque - Always full opacity, no support for transparency.
-* Masked - No transparency support, but will use dithering with anything in-between 0 and 1.
-* Translucent - Full transparency support, allows you to see-through any opacities between 0 and 1.
+For a worn painted surface, use the same scratch mask to reveal metal in **Albedo**, increase **Metalness** and change **Roughness**. **Blend Material Layers** lets one mask control several channels.
 
-# Shading Model
+## Choose how the material blends
 
-Determines whether or not the Shader should be affected by lighting.
+| Mode | When to use it | Material setting |
+|---|---|---|
+| Opaque | Solid objects. Opacity has no visible effect. | The default for solid surfaces |
+| Masked | Hard cutouts, such as leaves or a chain-link fence | **Alpha Test Reference** sets the cutoff, initially 0.5 |
+| Translucent | Partial transparency, such as tinted glass or a particle | Enable **Additive Blend** for light that adds to the background |
 
-![Shading model lighting effects](./images/shading-model-lighting-effects.mp4)
+To use a color's transparency, connect its main output to **Albedo** and its **A** output to **Opacity**. For a two-sided surface enable **Render Backfaces** on the material. The preview has its own independent backface toggle.
 
-* Lit - Light will affect the material and can support Emissions, Normals, Roughness, Metalness, and Ambient Occlusion.
-* Unlit - The material will output the raw colour to the screen regardless of the lighting in the Scene.
+## Advanced inputs
 
-# Domain
+**Subsurface** takes a 0–1 mask for wrapped diffuse lighting. **Transmission** takes the linear RGB color of transmitted light. **Bent Normal** gives a tangent-space direction for indirect lighting.
 
-Determines how/where the shader should be used.
+Use **Second Specular** to allocate a fraction of the reflected light to a second highlight. **Second Roughness** multiplies the main roughness for that highlight. Try a rough base with a smaller multiplier for a sharper second reflection.
 
-![Shader domain options](./images/shader-domain-options.mp4)
+## Move the mesh
 
-* Surface - Used for any materials that will be used on 3D Objects placed within your scene. Can have a set Shading Model.
-* Post Process - Used for post-processing materials that will be applied to the screen. Uses Screen Coordinates instead of Texture Coordinates.
+**Position Offset** moves existing vertices. A plane with only four corners cannot show a detailed wave. Try a subdivided mesh. To move along a local axis, pass the displacement through **Transform Direction** from **Object** to **World**. Choose **Tangent** as the source for motion along the UV axes or surface normal. The displacement length is in world units.

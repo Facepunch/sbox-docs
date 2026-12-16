@@ -1,146 +1,68 @@
 ---
 title: "C# Shader Nodes"
-icon: "⌨️"
+icon: "💻"
 created: 2025-08-20
-updated: 2026-09-03
+updated: 2026-12-16
 ---
 
 # C# Shader Nodes
 
-Just like Subgraphs, you can also create your own custom Nodes with C# (and shader code) to be used in Shader Graphs.
+Use an editor-side C# factory to add an operation to the node picker. C# declares the sockets and settings. Slang performs the calculation on the GPU. For a calculation local to one graph, [Custom Slang](/rendering/shader-graph/custom-nodes/slang.md) takes less setup.
 
-# Creating a ShaderNode
+## Add a node
 
-Custom Nodes must inherit from the `ShaderNode` class, and supports \[Title\], \[Description\], \[Category\], and \[Icon\] attributes.
+Create `Editor/MaskNodes.cs` in your project. Put the factory in the editor assembly so Shader Graph can discover it through the editor type library.
 
 ```csharp
-[Title("My Custom Node"), Category("Custom"), Icon("favorite")]
-public class MyCustomNode : ShaderNode
+using Editor.ShaderGraph;
+using Sandbox;
+
+public static class MaskNodes
 {
-    // ...
+    /// <summary>Blend a mask toward its inverse.</summary>
+    [ShaderNode( IsPure = true ), Title( "Invert by Amount" ), Category( "Masks" )]
+    public static ShaderFunction InvertByAmount() => new( 1,
+        [
+            new ShaderInput( "Mask", 1 ) { Description = "A mask from 0 to 1." },
+            new ShaderInput( "Amount", 1, "1" )
+        ],
+        "return lerp( Mask, 1.0 - Mask, saturate( Amount ) );" );
 }
 ```
 
-# Defining Inputs
+After hotload, press **Shift+A** and search for **Invert by Amount**. Set Mask to `0.25`. With Amount at `1`, the result should be `0.75`. With Amount at `0` it should be `0.25`. Connect a checker pattern to Mask and double-click the result to inspect it.
 
-Inputs are `NodeInput` properties decorated with the `[Input]` attribute to define the expected input type.
+The factory must be public, static and parameterless. The first argument to `ShaderFunction` is the output width. Each `ShaderInput` specifies a key, width and optional default. The body receives the inputs in declaration order. Mark a factory `IsPure` only when identical inputs always give the same result without side effects.
 
-```csharp
+## Wrap an intrinsic
 
-public class MyMathNode : ShaderNode
-{
-    [Input(typeof(float))]
-    [Title("Value A")]
-    public NodeInput InputA { get; set; }
-    
-    [Input(typeof(Vector3))]
-    [Title("Direction")]
-    public NodeInput Direction { get; set; }
-    
-    // The default value for InputA, which will be exposed in the Properties tab
-    [InputDefault(nameof(InputA))]
-    public float DefaultA { get; set; } = 1.0f;
-}
-```
-
-Most of your typical Property Attributes can be used here such as `[Title]`, `[Range]`, and even `[ShowIf]`
-
-# Defining Outputs
-
-Outputs are `NodeResult.Func` properties with the `[Output]` attribute to define the expected output type.
+For a Slang intrinsic with one to three numeric operands, return `ShaderIntrinsic`. The operand width normally follows the wires.
 
 ```csharp
-
-public class MyMathNode : ShaderNode
-{
-    // ...
-
-    [Output(typeof(float))]
-    [Title("Result")]
-    public NodeResult.Func Result => (GraphCompiler compiler) =>
-    {
-        var a = compiler.ResultOrDefault(InputA, DefaultA);
-        var dir = compiler.ResultOrDefault(Direction, Vector3.Forward);
-        
-        // Generate shader code
-        return new NodeResult( NodeResultType.Float, $"dot({a}, {dir}.x)");
-    };
-}
+[ShaderNode( IsPure = true ), Title( "My Absolute Value" ), Category( "Masks" )]
+public static ShaderIntrinsic MyAbsoluteValue() =>
+    new( "abs", [new ShaderInput( "Value", 1 )] );
 ```
 
-# Dynamic Inputs/Outputs
+Set `OperandWidth` to require a particular width or `ScalarResult` for an operation that always returns one component.
 
-Sometimes you'll want a variable amount of Outputs given the Inputs, or even a variable amount of Inputs given changes made in a node's Properties tab.
+## Describe the controls
 
-```csharp
+| Declaration | Effect |
+|---|---|
+| `ShaderInput.Uv()` | Defaults to primary UVs |
+| `ShaderInput.Rgb( "Tint", "1" )` | White RGB input with an HDR color picker |
+| `new ShaderInput( "Axis", [0, 0, 1] )` | Editable three-component vector facing along Z |
+| `DragStep = 1` on an input | Scrub by whole steps. Typed and wired values keep their precision. |
+| `Channels = "RGB"` on a function | Adds individual outputs alongside the vector result |
+| `Choice = new ShaderChoice<WavePattern>( "Pattern" )` | Uses your enum for a dropdown. The Slang function receives the option index after the socket arguments. |
+| `UsesScreenDerivatives = true` | Declare this for `ddx`, `ddy` or `fwidth` so the picker excludes vertex-only destinations. |
+| `[ShaderNode( Domain = NodeDomain.Surface )]` | Restricts an operation that requires a mesh to surface graphs |
 
-public class DynamicNode : ShaderNode
-{
-    [Hide]
-    private List<IPlugIn> _dynamicInputs = new();
-    
-    [Hide]
-    private List<IPlugOut> _dynamicOutputs = new();
-    
-    public override IEnumerable<IPlugIn> Inputs => _dynamicInputs;
-    public override IEnumerable<IPlugOut> Outputs => _dynamicOutputs;
-    
-    // You can modify these lists however you want, whenever you want.
-    // This is just a basic example of creating a new plug.
-    public void AddInput(string name, Type type)
-    {
-        var info = new PlugInfo()
-        {
-            Name = name,
-            Type = type,
-            DisplayInfo = new DisplayInfo { Name = name }
-        };
-        _dynamicInputs.Add(new BasePlugIn(this, info, type));
-    }
-}
-```
+Use the XML summary for searchable help, `ShaderInput.Description` for units and ranges, and `OutputDescriptions` for individual results. The canvas and [MCP tools](/rendering/shader-graph/automation.md) read the same declaration.
 
-# Error Handling
+## Keep saved graphs working
 
-Implement `IErroringNode` to throw custom error messages from your Node when you've detected any invalid uses of it.
+The method name is the saved type key unless you specify one. Use `[ShaderNode( "MyOldNode" )]` to preserve a previous key. Keep socket keys stable and change their displayed names with `ShaderInput.Label` or the node's title with `Title`.
 
-```csharp
-
-public class ValidatedNode : ShaderNode, IErroringNode
-{
-    [Input(typeof(float))]
-    public NodeInput Value { get; set; }
-    
-    // From IErroringNode
-    public List<string> GetErrors()
-    {
-        var errors = new List<string>();
-        
-        if (!Value.IsValid)
-        {
-            // Throw an error so the shader cannot compile until we get a valid input
-            errors.Add("Value input is required");
-        }
-        
-        return errors;
-    }
-}
-```
-
-# Custom Node Rendering
-
-You can override `OnPaint` to draw whatever you want on your custom node (like the built-in Binary, Unary and Texture nodes)
-
-```csharp
-public class VisualNode : ShaderNode
-{
-    public override void OnPaint(Rect rect)
-    {
-        // Custom node rendering
-        Paint.SetPen(Color.White);
-        Paint.SetFont("Arial", 12);
-        Paint.DrawText(rect, "Custom");
-    }
-
-}
-```
+When porting an old `ShaderNode` or `BaseNode` subclass, replace the `GraphCompiler` callback with a factory. Check the old graph before saving. Verify the defaults, connect every output you expose, run **Check graph** and inspect **File > Copy Shader Source**.

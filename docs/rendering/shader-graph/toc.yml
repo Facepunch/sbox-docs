@@ -1,9 +1,29 @@
 items:
-- name: Custom Nodes
-  href: custom-nodes/
+- name: Shader Graph
+  href: index.md
 - name: Getting Started
   href: getting-started.md
-- name: Properties
+- name: Editing a Graph
+  href: editing.md
+- name: Surface Output
   href: properties.md
-- name: Variables
+- name: Parameters and the Blackboard
   href: variables.md
+- name: Textures and UVs
+  href: textures.md
+- name: Preview and Baking
+  href: preview.md
+- name: Post Processing
+  href: post-processing.md
+- name: Groups and Custom Nodes
+  href: custom-nodes/
+- name: Recipes
+  href: recipes.md
+- name: Node Reference
+  href: nodes/
+- name: Saving and Upgrading
+  href: saving.md
+- name: Troubleshooting
+  href: troubleshooting.md
+- name: Working with MCP
+  href: automation.md

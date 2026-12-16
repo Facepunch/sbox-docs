@@ -1,5 +1,11 @@
 items:
+- name: Groups and Custom Nodes
+  href: index.md
+- name: Groups
+  href: groups.md
+- name: Reusable Functions
+  href: creating-a-subgraph.md
+- name: Custom Slang
+  href: slang.md
 - name: C# Shader Nodes
   href: c-shader-nodes.md
-- name: Creating a Subgraph
-  href: creating-a-subgraph.md
