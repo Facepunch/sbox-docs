@@ -9,10 +9,13 @@ updated: 2026-03-16
 
 # Enabling VR
 
-**Editor:** Launch the editor with a headset connected. You'll see a VR button at the top right of your editor. It should be on by default.
-**Game:** If you have a VR headset plugged in and it's active, you'll launch in VR.
+**Editor:** Launch the editor with the launch parameter `-vr`.
 
-# Components ![](./images/enabling-vr.png)
+**Game:** Launch the game with the launch parameter `-vr`.
+
+# Components
+
+![](./images/components.png)
 
 * **VR Anchor**: locks the player's playspace to a GameObject's transform
 * **VR Tracked Object**: moves a GameObject's transform to a tracked device, e.g. a controller or headset
@@ -20,9 +23,9 @@ updated: 2026-03-16
 
 # Example Setup
 
-An example setup is available on [sbox-scenestaging](https://github.com/Facepunch/sbox-scenestaging) under the "test.vr" scene.
+An example setup is available on [sbox-scenestaging](https://github.com/Facepunch/sbox-scenestaging) under the `test.vr` scene.
 
-Here's a basic explanation of the different parts you'll come across:
+Here's a basic explanation of the different parts you'll come across.
 
 ## Anchor
 
