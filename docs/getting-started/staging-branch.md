@@ -22,6 +22,8 @@ It's also a good idea to test your projects on the staging branch before an upda
 5. From the dropdown, select the **staging** branch
 6. Steam will download the update automatically
 
+![Changing branches in Steam](./images/switch-to-staging.gif)
+
 Repeat these steps for both the game and the editor if you want the staging version of each.
 
 ## Reporting Feedback & Bugs
