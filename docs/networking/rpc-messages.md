@@ -59,7 +59,36 @@ Unlike `[Rpc.Broadcast]` which calls the function for everybody, you can use `[R
 
 # `Rpc.Host`
 
-Similarly to Rpc.Owner, adding this will mean the function is only called on the Host.
+Similarly to `Rpc.Owner`, this means the function only runs on the host. It doesn't limit who can call it.
+
+:::warning
+By default, any client can call an `[Rpc.Host]` function with any arguments. Restrict who can call it, and check what they send.
+
+:::
+
+```csharp
+[Sync( SyncFlags.FromHost )] public int Money { get; set; }
+
+// Bad: any client can give themselves any amount
+[Rpc.Host]
+public void GiveMoney( int amount )
+{
+	Money += amount;
+}
+
+// Good: only the owner can call it, and the host looks up the price
+[Rpc.Host( NetFlags.OwnerOnly )]
+public void BuyItem( string itemId )
+{
+	if ( !Prices.TryGetValue( itemId, out var price ) ) return;
+	if ( Money < price ) return;
+
+	Money -= price;
+	GiveItem( itemId );
+}
+```
+
+If players need to call it on something they don't own, like a door, leave out `OwnerOnly` and use [`Rpc.Caller`](#caller-information) to check they're allowed to.
 
 # Flags
 
@@ -67,7 +96,7 @@ When defining an RPC, you can define a number of flags.
 
 ```csharp
 [Rpc.Broadcast( NetFlags.Unreliable | NetFlags.OwnerOnly )]
-public static void PlaySoundAllClients( string soundName, Vector3 position )
+public void PlaySoundAllClients( string soundName, Vector3 position )
 {
   // ...
 }
@@ -80,7 +109,7 @@ public static void PlaySoundAllClients( string soundName, Vector3 position )
 | `NetFlags.SendImmediate` | Message will not be grouped up with other messages, and will be sent immediately. This is most useful for things like streaming voice data, where packets need to stream in real-time, rather than arriving with a bunch of other packets. |
 | `NetFlags.DiscardOnDelay` | Message will be dropped if it can't be sent quickly. Only applicable to unreliable messages. |
 | `NetFlags.HostOnly` | This RPC can only be called from the Host. |
-| `NetFlags.OwnerOnly` | This RPC can only be called from the owner of the object it's being called on. |
+| `NetFlags.OwnerOnly` | This RPC can only be called from the owner of the object it's being called on, or from the host if it has no owner. On a static RPC, only the host can call it. |
 
 # Arguments
 
