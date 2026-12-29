@@ -2,7 +2,7 @@
 title: "Dedicated Servers"
 icon: "📦"
 created: 2024-11-07
-updated: 2026-12-15
+updated: 2026-12-29
 ---
 
 # Dedicated Servers
@@ -94,7 +94,7 @@ To test a [local project](/networking/dedicated-servers/running-local-projects.m
 |--------|-----------|-------------|
 | +game  | `<packageIdent>` `[mapPackageIdent]` | The game package to load and optionally a map package. |
 | +hostname  | `<name>`  | The server title that players will see. |
-| +net_game_server_token  | `<token>` | Optional. A [Steam game server login token](https://steamcommunity.com/dev/managegameservers) gives the server a persistent Steam ID across restarts. |
+| +net_game_server_token  | `<token>` | Optional, but servers without one are listed below servers that have one. Create a [Steam game server login token](https://steamcommunity.com/dev/managegameservers) and set it here. It also gives the server a persistent Steam ID across restarts. |
 | +port  | `<port>`  | The port used to host the server on. |
 | +net_query_port  | `<port>`  | The port used to query server information such as player count, current map, etc. |
 | +net_allow_local | `<0\|1>` | Opens a loopback TCP connection for testing multiple instances against the same server on one machine, bypassing the Steam relay. Clients on that machine can join with `connect local`. |
