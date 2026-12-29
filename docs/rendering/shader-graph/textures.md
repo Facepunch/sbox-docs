@@ -2,7 +2,7 @@
 title: "Textures and UVs"
 icon: "🖼️"
 created: 2026-12-16
-updated: 2026-12-16
+updated: 2026-12-29
 ---
 
 # Textures and UVs
@@ -12,7 +12,7 @@ Drag an image from the Asset Browser onto the canvas. Shader Graph creates a sam
 ## Put an image on a mesh
 
 1. Start with **File > New From Template > Textured Surface**. Select the **BaseColor** texture.
-2. Choose an image in Properties or paste a path. Right-click the field to copy its path or clear it. The image takes precedence over **Default color**.
+2. Click **Image** in Properties to browse project or package textures. You can also paste a path. A mounted game texture (`mount://`) cannot be compiled into a material. Right-click the field to copy its path or clear it. The image takes precedence over **Default color**.
 3. Follow the top output (**Result**) to **Albedo**. This is the sampled color. The **Texture** output passes the image itself to a compatible socket.
 4. For tiling, multiply **UV0** by a Float set to `4`. Wire the product into the sampler's coordinates and use wrapping on both axes. One UV tile should now contain four repeats in each direction.
 
@@ -31,6 +31,12 @@ Give the image a **Name** to let a material choose another image. Drag that entr
 | Address U / V | Controls sampling outside 0–1. Wrap repeats, clamp extends the edge and mirror reverses each repeat. Volumes also have a W axis. |
 | Image Format | Affects built texture storage. Choose compression with the detail and alpha requirements of the image in mind. |
 | Processor | Applies processing when the texture is built. Leave it on Automatic unless your source data needs a specific conversion. |
+
+## Read a packed texture
+
+If one image stores occlusion in red, roughness in green and metalness in blue, set **Color Space** to **Linear**. Connect **R** to Ambient Occlusion, **G** to Roughness and **B** to Metalness. Double-click a channel to check it. The packing order depends on the image.
+
+For several channels together, connect **Result** to **Component Mask** and choose **XY** for red and green. Use **Swizzle Vector** to change the order.
 
 ## Read a normal map
 

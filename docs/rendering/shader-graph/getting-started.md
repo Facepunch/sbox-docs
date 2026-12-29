@@ -2,62 +2,58 @@
 title: "Getting Started"
 icon: "🌱"
 created: 2025-08-20
-updated: 2026-12-16
+updated: 2026-12-29
 ---
 
 # Getting Started
 
-Make a checkerboard with two adjustable colors. You can finish this example without importing any textures.
+Make a checkerboard you can recolor and resize on each material. Start with a black-and-white pattern, then use it to choose between two colors.
 
 ## Create a surface graph
 
-1. Open **Tools > ShaderGraph**.
-2. Choose **New Surface Graph**. If you already have a document open, use **File > New Surface Graph**.
-3. Save it as `checker.shdrgrph` in your project's `Assets/materials` folder.
+1. Open **Tools > ShaderGraph** and choose **New Surface Graph**.
+2. Save it as `Checker.shdrgrph` in your project's `Assets/materials` folder.
+3. Click empty canvas space. In **Properties**, choose **Unlit** so lighting won't change the colors.
 
-![The start screen offers blank graphs, functions and four templates.](./images/start.png)
+![Start screen with the four document types on the left and editable templates on the right.](./images/start.png)
 
-The large area on the left is the **canvas**. The **Surface Output** node tells the renderer what to draw. **Preview** shows the result. **Properties** changes with your selection. Click empty space to see the surface settings again.
+The **canvas** is where you build the graph. **Preview** shows what it draws. **Properties** follows your selection. If you close a panel, reopen it from **View**.
 
-Choose **Unlit** in **Properties** so you can see the exact pattern without reflections or shadows.
+## Make the pattern
 
-## Build the pattern
+Press **Shift+A** over the canvas, type a name and press **Enter** to add a node. Drag from a socket on the right of a node to an input on the left of another.
 
-Press **Shift+A** over the canvas, type a node's name and press **Enter**. Add **UV0**, **Float**, **Checker 2D**, two **Color** nodes and **Lerp**. You can also right-click empty space to open the picker.
+1. Add **Checker 2D**. Connect its **Result** to **Albedo** on **Surface Output**.
+2. Add **UV0** and connect it to **UV** on Checker 2D. This tells the pattern where it is on the mesh.
+3. Add **Float**, set its value to `8` and connect it to **Scale** on Checker 2D. Try `4` to make the squares larger.
 
-Click the number on **Float** and enter `8`. Click the color swatches and choose contrasting colors. Try orange and dark blue. Press **F2** on each color node to give it a title like **Orange** or **Blue**.
+You should see a black-and-white checkerboard. The pattern is a **mask**. Each point is either 0 or 1.
 
-Drag from an output on the right of one node to an input on the left of another. Use the main output of each Color node to pass the whole color.
+![The first three nodes drive Albedo directly. Check for eight black and white squares along one UV axis.](./images/checkmask.png)
 
-| From | To | Why |
-|---|---|---|
-| UV0 | Checker 2D → UV | Use the mesh's texture coordinates. |
-| Float | Checker 2D → Scale | Control the number of repeats. |
-| First Color | Lerp → A | Set the color where the pattern is 0. |
-| Second Color | Lerp → B | Set the color where the pattern is 1. |
-| Checker 2D → Result | Lerp → Fraction | Use the pattern to pick between the colors. |
-| Lerp → Result | Surface Output → Albedo | Draw the mixed color. |
+## Give the squares two colors
 
-![The completed checker graph and its two-color pattern in Preview.](./images/checker.png)
+Add **Lerp** and two **Color** nodes. Choose orange and dark blue. Drag the top output of each Color node to pass the whole color.
 
-Double-click the **Checker 2D** output to see the black-and-white mask. Choose **Graph output** in Preview to return to the colored result. Change the Float to `4`. The squares should get larger.
-
-## Make a material
-
-1. Select the Float node. In **Properties**, set **Name** to `Tiles` and press **Enter**. This lets each material choose its own scale.
-2. Press **Ctrl+S**. Shader Graph writes `checker.shader` next to `checker.shdrgrph`.
-3. Choose **File > Create Material** and save `checker.vmat`.
-4. Select the material in the Asset Browser to change **Tiles** in the Inspector. Apply the material to a model in your scene.
-
-The graph defines the effect. The material stores a particular set of values. Create a second material from the same graph to use a different tile size without duplicating the graph.
-
-## Try a template
-
-Choose **File > New From Template**. Each template creates an editable graph.
-
-| Template | Try this |
+| Connect this output | To this input |
 |---|---|
-| Textured Surface | Assign an image to **BaseColor** and adjust **Roughness**. |
-| Rim Light | Change **Tint** and orbit the model to see the bright edge. |
-| Weathered Metal | Change the noise scale and inspect the mask that blends the two finishes. |
-| Screen Tint | Change the tint of the camera image. [Use the effect in a scene](/rendering/shader-graph/post-processing.md). |
+| Orange color | Lerp → A |
+| Blue color | Lerp → B |
+| Checker 2D → Result | Lerp → Fraction |
+| Lerp → Result | Surface Output → Albedo, replacing the old wire |
+
+![UV0 and Tiles feed Checker 2D. Its mask selects between orange and blue on the preview sphere.](./images/checker.png)
+
+**Lerp** chooses A at 0 and B at 1. A gray mask would blend the two. Double-click **Checker 2D → Result** to see the mask again. Choose **Graph output** in Preview to return to the full material.
+
+## Use it on a model
+
+1. Select the Float. In **Properties**, set **Name** to `Tiles` and press **Enter**. Set a slider range of `1` to `32` if you want a bounded control.
+2. Set the scale back to `8`. Name the two colors `Warm Color` and `Cool Color`. Open **View > Blackboard** to see all three controls. You can use **F2** to give the cards shorter titles.
+3. Press **Ctrl+S**. The editor writes `Checker.shader` beside the graph.
+4. Choose **File > Create Material** and save `Checker.vmat`. Select it in the Asset Browser and change **Tiles** in the Inspector.
+5. Assign the material to a model in your scene. Create another material from the same graph to try a second palette.
+
+![Checker material in the Inspector. Tiles is set to 8, with controls for both colors.](./images/parameters.png)
+
+The **graph** defines the pattern. Each **material** stores its own choices. [Learn how to share parameters](/rendering/shader-graph/variables.md) or [replace the pattern with an image](/rendering/shader-graph/textures.md).

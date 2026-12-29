@@ -2,17 +2,16 @@
 title: "Custom Slang"
 icon: "💻"
 created: 2026-12-16
-updated: 2026-12-16
+updated: 2026-12-29
 ---
 
 # Custom Slang
 
-Add **Custom Slang** when a small calculation is easier to express in code. The function signature defines the sockets. You can keep using regular nodes for textures, parameters and the rest of the material.
+Use **Custom Slang** for a calculation that's easier to write than wire. The function's arguments become inputs. Edit the function in Properties and click outside the field to apply it.
 
 ## Draw stripes
 
-1. Press **Shift+A**, search for **Custom Slang** and add it.
-2. Select the node. In Properties, replace the source with this function. Click outside the field to apply it.
+Press **Shift+A**, add **Custom Slang** and replace its example with this function.
 
 ```hlsl
 float Stripes( float2 UV, float Count )
@@ -21,15 +20,31 @@ float Stripes( float2 UV, float Count )
 }
 ```
 
-3. Set **Count** to `8`. Leave **UV** disconnected to use the mesh coordinates.
-4. Connect the result to **Albedo** on an Unlit surface. The function repeats the horizontal coordinate eight times and switches from black to white halfway through each repeat.
+Set **Count** to `8`. An unwired `float2 UV` uses the mesh's primary UVs. Connect the result to **Albedo** on an Unlit surface and choose the preview plane. Each repeat turns white halfway across.
 
-![The Stripes node, its Slang source and eight repeats on the preview plane.](../images/stripes.png)
+![The Stripes function creates UV and Count inputs. The plane shows eight black and white repeats.](../images/stripes.png)
 
-For colored stripes, use the result as **Factor** on **Mix Color**. Set A and B to the two colors. Connect a named Float to **Count** to control the number of stripes in each material.
+To color the stripes, use the result as **Factor** on **Mix Color**. To control their number per material, connect a named Float to Count.
 
-## Change the interface
+## Choose inputs and outputs
 
-Supply one function without preprocessor directives. Each argument becomes an input. The return value becomes the output. Use `float`, `float2`, `float3` or `float4` for each argument and the return type. Disconnect a wired input before removing it. **Check graph** in the status bar reports compilation problems.
+- Use `float`, `float2`, `float3`, `float4` or `bool` as inputs. For a texture, use `Texture2D`, `TextureCube`, `Texture3D` or `Texture2DArray` and connect the matching **Texture** socket.
+- For one result, return `float` through `float4`. For named outputs, return `void` and write each `out` value. Disconnect a wire before removing its argument.
 
-To reuse the code and its surrounding nodes, [extract a function](/rendering/shader-graph/custom-nodes/creating-a-subgraph.md). If you want a permanent entry in the node picker, [declare a node in C#](/rendering/shader-graph/custom-nodes/c-shader-nodes.md).
+For example, this version gives you the mask and its inverse.
+
+```hlsl
+void StripeMasks( float2 UV, float Count, out float Light, out float Dark )
+{
+    Light = step( 0.5, frac( UV.x * Count ) );
+    Dark = 1.0 - Light;
+}
+```
+
+## Share code
+
+Keep one function per node. You can overload a name with different argument types. If two nodes have the same name and argument types, keep their definitions identical or rename one. Changing just the return type won't distinguish them.
+
+In surface and sky graphs, put shared helpers in a header. Place `#include "includes/patterns.slangh"` above the function. Use a path relative to Assets with forward slashes. Other preprocessor directives aren't supported in the node.
+
+Use **Check graph** to catch errors. To share the wiring as well, [extract a function](/rendering/shader-graph/custom-nodes/creating-a-subgraph.md). To add a project-wide operation in code, [declare a C# node](/rendering/shader-graph/custom-nodes/c-shader-nodes.md).

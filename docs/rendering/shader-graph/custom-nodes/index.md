@@ -2,24 +2,19 @@
 title: "Groups and Custom Nodes"
 icon: "🧩"
 created: 2025-08-20
-updated: 2026-12-16
+updated: 2026-12-29
 ---
 
 # Groups and Custom Nodes
 
-To save a selection as a reusable node, **right-click a selected node and choose Extract Selection to Function**. Save the new `.shdrfunc`. Shader Graph replaces the selection with a connected function call. Use **Edit > Add Function** in another graph to place it there too.
+To **save selected nodes for another graph**, right-click the selection, choose **Extract Selection to Function** and save a `.shdrfunc`. Drag the file into the other graph.
 
 | I want to… | Use |
 |---|---|
-| Fold a section of this graph into one card I can enter | [Group](/rendering/shader-graph/custom-nodes/groups.md) |
-| Share one editable node across materials | [Reusable function](/rendering/shader-graph/custom-nodes/creating-a-subgraph.md) |
-| Write a calculation directly in the graph | [Custom Slang](/rendering/shader-graph/custom-nodes/slang.md) |
-| Add a new operation to the picker with its own defaults, tooltips and settings | [C# shader node](/rendering/shader-graph/custom-nodes/c-shader-nodes.md) |
+| Move nodes together and keep them visible | [Comment frame](/rendering/shader-graph/editing.md#add-a-comment-or-group) |
+| Hide the wiring behind a single card in this graph | [Group](/rendering/shader-graph/custom-nodes/groups.md) |
+| Share a node across graphs with named sockets and its own menu entry | [Function](/rendering/shader-graph/custom-nodes/creating-a-subgraph.md) |
+| Write a small shader calculation inside a graph | [Custom Slang](/rendering/shader-graph/custom-nodes/slang.md) |
+| Add a reusable operation with typed inputs and controls from editor code | [C# shader node](/rendering/shader-graph/custom-nodes/c-shader-nodes.md) |
 
-For a one-off copy, **Ctrl+C** and **Ctrl+V** work across tabs. Copies are independent. Calls to a function share the same implementation.
-
-## Decide what to expose
-
-Imagine a patch of green patina on copper. Keep the noise and mixing operations together. Feed the cluster **UV** and **Weathering**, then return a single **Patina** mask. A different cluster can use that mask to change color, metalness and roughness together.
-
-Start with a group so you can try different connections. When the inputs and outputs make sense, extract the group to a function. This keeps the socket names and order you chose.
+A good test for a reusable node is whether someone can use it from the outside. Give it a short name, describe the result and expose only the values someone needs to change.

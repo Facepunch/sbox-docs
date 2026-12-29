@@ -2,7 +2,7 @@
 title: "Recipes"
 icon: "🎨"
 created: 2026-12-16
-updated: 2026-12-16
+updated: 2026-12-29
 ---
 
 # Recipes
@@ -19,6 +19,10 @@ Start with a surface graph unless the recipe specifies a post-process graph. Dou
 ![A color ramp remaps a single input value into a gradient.](./images/ramp.png)
 
 Factor runs from 0 to 1. A vector supplies its first component. Swap X for **Value Noise** to make patches, or use a height mask to distribute colors across a landscape. Saving embeds the ramp stops in the shader.
+
+## Pulse a light
+
+Connect **Time** to **Sine Wave → Phase**. Leave **Signed** off and set **Frequency** to `2` for two pulses per second. Multiply the wave by a bright Color and connect it to **Emission** on a Lit surface. Pause and scrub the [preview](/rendering/shader-graph/preview.md) to check both extremes.
 
 ## Make weathered metal
 
@@ -50,6 +54,10 @@ Choose **File > New From Template > Rim Light**. Follow **Fresnel** into **Multi
 Read a height map at the original UVs. Connect its red channel to **Parallax UV → Height**. Connect the adjusted coordinates to both the base color and normal samplers. Keep the original coordinates on the height sampler to avoid a dependency loop.
 
 **Pivot** is the height that stays in place, initially mid-gray. **Scale** sets the depth in UV units. Start small and orbit the model to check for sliding at shallow angles.
+
+## Tint a sky at the horizon
+
+Start with a [sky graph](/rendering/shader-graph/sky.md). Set a warm Horizon and cool Zenith on **Sky Gradient**. Lower Power for a narrower band at the horizon. Connect named colors to make dawn and dusk materials from the same graph.
 
 ## Outline a camera image
 

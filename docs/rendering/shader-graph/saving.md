@@ -2,22 +2,28 @@
 title: "Saving and Upgrading"
 icon: "💾"
 created: 2026-12-16
-updated: 2026-12-16
+updated: 2026-12-29
 ---
 
 # Saving and Upgrading
 
-Press **Ctrl+S** to save. A surface or post-process graph produces a `.shdrgrph` and a sibling `.shader` with the same base name. A reusable function saves as `.shdrfunc`. Keep the sources, generated shaders and referenced assets together in version control.
+Press **Ctrl+S** to save. A surface, sky or post-process graph produces a `.shdrgrph` and a sibling `.shader` with the same base name. A reusable function saves as `.shdrfunc`. Keep the sources, generated shaders and referenced assets together in version control.
 
 | Action | Result |
 |---|---|
 | **File > Save As** (Ctrl+Shift+S) | Save under another path. Check references that still point to the old file. |
 | **File > Save All Open Graphs** | Save functions first, then graphs that use them. |
-| **File > Create Material** | Save the surface graph and create a new `.vmat` from its defaults. Existing materials keep their overrides. |
-| **File > Save and Open Shader** | Save and open the generated source in your code editor using the saved functions. |
+| **File > Create Material** | Save a surface or sky graph and create a new `.vmat` from its defaults. Existing materials keep their overrides. |
+| **File > Save and Open Shader** | Save and open the generated source in the system's default application for shader files. This uses saved functions. |
 | **File > Copy Shader Source** | Inspect generated code including unsaved function edits without writing files. |
 
 The graph owns its generated shader. A save restores a missing shader and can replace hand edits. Put custom calculations in [Custom Slang](/rendering/shader-graph/custom-nodes/slang.md) or [a node factory](/rendering/shader-graph/custom-nodes/c-shader-nodes.md).
+
+## Move or replace a file
+
+Move a function in the Asset Browser so calls can follow its asset ID. If a call loses its file, right-click it and choose **Relocate Function**. Use **View > Find Function Usages** before changing a shared interface.
+
+New, Save As and Extract Selection to Function can replace an existing file after confirmation. Save or discard unsaved edits in the destination tab first. Pick another name if a separate shader already uses that path.
 
 ## Open an older graph
 

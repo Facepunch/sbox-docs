@@ -2,32 +2,42 @@
 title: "Shader Graph"
 icon: "📈"
 created: 2025-08-20
-updated: 2026-12-16
+updated: 2026-12-29
 ---
 
 # Shader Graph
 
-Build a material or a camera effect by connecting nodes. Open **Tools > ShaderGraph** in the editor, or double-click a graph in the Asset Browser.
+Build a shader by connecting nodes. Each wire carries a value, such as a color, a surface normal or a mask. Follow the wires into the **output** on the right to see what controls the result.
 
-![Weathering controls a patina mask and copper finish. The preview shows the resulting metal surface.](./images/weathered-copper.png)
+![Weathered Copper in ShaderGraph. One Weathering slider controls the patina on a copper sphere.](./images/weathered-copper.png)
 
-**[Make your first material](/rendering/shader-graph/getting-started.md)** takes you from an empty graph to a two-color pattern you can apply to a model.
+**[Make your first material](/rendering/shader-graph/getting-started.md)** walks you through a two-color checkerboard, from an empty graph to a material you can put on a model. You won't need any textures.
 
-## What do you want to make?
+## Choose a starting point
 
-| Start with | Use it for | What you save |
-|---|---|---|
-| [Surface graph](/rendering/shader-graph/properties.md) | Paint, glass, foliage or any other material on a mesh | A `.shdrgrph` and its generated `.shader`. Create a `.vmat` to apply it. |
-| [Post-process graph](/rendering/shader-graph/post-processing.md) | An effect on the camera image, such as a color tint or an outline | A `.shdrgrph` and a full-screen `.shader` to use in a post-process component |
-| [Function](/rendering/shader-graph/custom-nodes/creating-a-subgraph.md) | A node you can share between graphs | A `.shdrfunc` with named inputs and outputs |
+Open **Tools > ShaderGraph** or double-click a graph in the Asset Browser. Use **File** if you already have a graph open.
 
-## Find your way around
+| I want to… | Choose |
+|---|---|
+| Give an object a finish, animate a mesh or cut holes in a fence | [New Surface Graph](/rendering/shader-graph/properties.md) |
+| Make a sky for a scene | [New Sky Graph](/rendering/shader-graph/sky.md) |
+| Change the image from a camera | [New Post-Process Graph](/rendering/shader-graph/post-processing.md) |
+| Build a node to use across multiple graphs | [New Function](/rendering/shader-graph/custom-nodes/creating-a-subgraph.md) |
 
-- **Build a graph.** [Navigate, wire and organize nodes](/rendering/shader-graph/editing.md), [sample textures](/rendering/shader-graph/textures.md) or [expose settings to materials and code](/rendering/shader-graph/variables.md).
-- **See what each step does.** [Preview an output, compare two looks or bake a texture](/rendering/shader-graph/preview.md).
-- **Reuse work.** [Group a selection, make a reusable node or extend the editor with Slang or C#](/rendering/shader-graph/custom-nodes/index.md).
-- **Find an operation.** Browse the [node reference](/rendering/shader-graph/nodes/index.md) or try a [recipe](/rendering/shader-graph/recipes.md).
-- **Resolve a problem.** [Find a broken wire or check shader cost](/rendering/shader-graph/troubleshooting.md). See [saving and upgrading](/rendering/shader-graph/saving.md) for older assets and unsaved work.
-- **Automate graph edits.** [Use the Shader Graph MCP tools](/rendering/shader-graph/automation.md) to inspect, build and render graphs.
+Prefer to start with a working example? **New From Template** offers Textured Surface, Rim Light, Weathered Metal and Screen Tint. Each gives you a graph you can edit.
 
-If you prefer to write an entire shader by hand, see [Shaders](/rendering/shaders/index.md).
+## Learn by changing a material
+
+In the example above, **Patina Mask** decides where the copper has weathered. **Copper Finish** uses that same mask three times. The green areas get rougher and lose their metallic reflections.
+
+- [Look inside a group](/rendering/shader-graph/custom-nodes/groups.md) to see how one value drives several inputs.
+- [Preview a wire](/rendering/shader-graph/preview.md) to check just the mask.
+- [Expose a parameter](/rendering/shader-graph/variables.md) to let each material choose a different amount of weathering.
+
+## Keep handy
+
+[Canvas controls and shortcuts](/rendering/shader-graph/editing.md) · [Textures and UVs](/rendering/shader-graph/textures.md) · [Recipes](/rendering/shader-graph/recipes.md) · [Node reference](/rendering/shader-graph/nodes/index.md)
+
+[Saving and upgrading](/rendering/shader-graph/saving.md) · [Troubleshooting](/rendering/shader-graph/troubleshooting.md) · [Custom nodes](/rendering/shader-graph/custom-nodes/index.md) · [MCP tools](/rendering/shader-graph/automation.md)
+
+To write a complete shader in Slang, see [Shaders](/rendering/shaders/index.md).

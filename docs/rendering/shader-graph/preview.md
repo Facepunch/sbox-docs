@@ -2,49 +2,44 @@
 title: "Preview and Baking"
 icon: "🔍"
 created: 2026-12-16
-updated: 2026-12-16
+updated: 2026-12-29
 ---
 
 # Preview and Baking
 
-The Preview dock can show the whole graph, one socket or a saved material. The menu at the left of its toolbar tells you which result you're looking at.
+Double-click an output or a connected input to see just that value. The menu at the top of **Preview** shows what you're looking at. Choose **Graph output** to return to the finished shader.
 
-## Trace a value
+![Patina coverage shown as a black-and-white mask inside the copper graph.](./images/mask.png)
 
-Double-click an output on the canvas. For example, view the single-channel mask that controls a blend. Black selects the first layer, white the second and gray values mix them. Select **Graph output** to return to the material. You can also right-click a wire to preview its source.
+For a blend, black picks the first layer and white picks the second. Double-click each earlier output until you find where the mask changes unexpectedly. To keep a result visible while you work, right-click the node and choose **Show Node Preview**.
 
-![The isolated mask in Preview shows the parts of the copper surface that receive patina.](./images/mask.png)
+## Check the shape and lighting
 
-For a smaller view alongside the wires, right-click a node and choose **Show Node Preview**. The card displays its first output. **Hide Node Preview** removes it.
+Drag to orbit, scroll to zoom and double-click to frame the model. **Ctrl+drag** horizontally to rotate the model under the lights. **Reset model rotation** keeps the current camera view.
 
-## Change the scene
+- Use a plane to check UVs and a sphere to check highlights. The model menu also offers a cube, cylinder, capsule and torus. Pick **Custom Model** or drop a model on Preview to use its real geometry and UVs. The graph remembers the model.
+- Open **Preview settings** for ground, skybox, shadows, sun and ambient color. Hide the skybox to see the background color. **Backfaces** only affects this view. Set [Render Face](/rendering/shader-graph/properties.md#control-transparency-and-sides) for the actual material.
+- Change **Model tint** to test a **Tint** node. Scrub **Time (s)** to pause an animation at a specific point. Playback speed only affects previews.
+- For [sky graphs](/rendering/shader-graph/sky.md), drag to look around and scroll to change the field of view.
 
-Drag to orbit, scroll to zoom and double-click the model to frame it. Use the model menu to switch between sphere, cube, plane, cylinder, capsule and torus. A plane makes seams easy to see. A curved surface makes highlights easier to judge.
+## Compare a change
 
-Choose **Custom Model** or drop a model onto Preview to check its actual UVs. The graph remembers the model path. Changing the model is undoable. **Preview settings** opens scene controls inside the dock. The backface setting only affects this view.
+Open the output menu and choose **Compare with Current Frame**. The left side freezes. Keep the camera still, change a value and drag the divider to compare. Choose **Stop Comparing** when done.
 
-Use **Time (s)** to examine animation at an exact time. Scrubbing pauses playback. Change the speed or resume playback to check the motion. Visible node previews use the same clock. The shader uses game time when you run it.
+**Preview Material** loads a saved `.vmat` that uses this surface shader, including overrides and static switches. You can also drop it on the preview. Return to **Graph output** to see live edits.
 
-## Compare two versions
-
-1. In the output menu choose **Compare with Current Frame**. The left side freezes.
-2. Edit a value such as roughness. Keep the camera still so both halves line up.
-3. Drag across Preview to move the divider. Choose **Stop Comparing** when done.
-
-Choose **Preview Material** or drop a saved `.vmat` onto the model to see its overrides and static switch choices. The material must use this graph's shader. Switch back to **Graph output** before judging live edits.
-
-**Inspect Pixels** shows the clicked pixel's linear RGBA value, including values above 1. The second row gives the mesh triangle's world-space normal. A normal map can change the rendered shading independently of that direction.
+**Inspect Pixels** shows linear RGBA at the point you click, including values above 1. The normal is the mesh triangle's world-space normal. A normal map can change the shading independently.
 
 ## Bake a PNG
 
-Select the output you want, then choose **Bake Texture** in the output menu. Pick a square size from 256, 512, 1024, 2048 or 4096 and save a new PNG in an existing folder under Assets.
+Double-click the output to bake, then choose **Bake Texture** in the output menu. Pick a square size from 256 to 4096 and save a new PNG in an existing folder under Assets. If the option is disabled, leave the saved material preview first.
 
-- A surface graph bakes the selected output, or Albedo for the whole graph, over one UV tile. Lighting and the model silhouette aren't part of that tile.
+- A surface bakes the selected value over one UV tile. **Graph output** bakes Albedo without lighting or the model silhouette.
 - A post-process graph captures the scene with the effect applied.
-- The PNG stores eight-bit linear values. Check the range before baking an HDR effect. Reimport masks as linear data.
+- The file stores eight-bit linear values. Check the range before baking HDR values. Sample the baked image as **Linear**.
 
 ## Control when Preview updates
 
-Values such as colors, numbers and ramp stops update live. Changes to wiring or shader features can require compilation. The previous working result stays visible while the new one builds or if it fails.
+Numbers, colors and ramp stops update live. Wiring or shader features can require compilation. The last working preview stays visible while the new shader builds or if compilation fails.
 
-Turn off **Auto compile** to make several wiring changes, then press **Refresh**. Values already connected to the displayed shader remain live. Use [Check graph](/rendering/shader-graph/troubleshooting.md) to verify the final shader.
+For several wiring changes, turn off **Auto compile** and press **Refresh** when ready. Use [Check graph](/rendering/shader-graph/troubleshooting.md) to verify the final shader.

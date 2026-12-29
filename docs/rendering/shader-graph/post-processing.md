@@ -2,7 +2,7 @@
 title: "Post Processing"
 icon: "📷"
 created: 2026-12-16
-updated: 2026-12-16
+updated: 2026-12-29
 ---
 
 # Post Processing
@@ -18,9 +18,11 @@ A post-process graph changes the picture rendered by the camera. Start with **Fi
 
 ![Screen Tint multiplies the camera color by Tint and previews the effect on a scene.](./images/screen-tint.png)
 
+Double-click **Scene Color** to see the original image. Switch back to **Graph output** to inspect the tint. Use **Compare with Current Frame** in the preview menu to judge a subtle change.
+
 ## Run it on a camera
 
-Create `Code/ScreenTint.cs` in your project.
+The generated shader needs a camera pass to run in a scene. Create `Code/ScreenTint.cs` in your project. If you saved the graph elsewhere, change the shader path below.
 
 ```csharp
 using Sandbox;

@@ -13,6 +13,8 @@ items:
   href: textures.md
 - name: Preview and Baking
   href: preview.md
+- name: Sky Graphs
+  href: sky.md
 - name: Post Processing
   href: post-processing.md
 - name: Groups and Custom Nodes

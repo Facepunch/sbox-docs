@@ -2,43 +2,40 @@
 title: "Groups"
 icon: "📂"
 created: 2026-12-16
-updated: 2026-12-16
+updated: 2026-12-29
 ---
 
 # Groups
 
-A group folds nodes into a single card in the current graph. Double-click it to edit what's inside. Use a [function](/rendering/shader-graph/custom-nodes/creating-a-subgraph.md) if several graphs should share future changes.
+A group looks like one node. Double-click it to edit the graph inside. The **Group Input** and **Group Output** cards are the two sides of the node you see from outside.
 
-## Make a group from existing wires
+![Inside Copper Finish. Patina feeds three inputs. Base Color, Roughness and Metalness return to the parent graph.](../images/group.png)
 
-In the [checker example](/rendering/shader-graph/getting-started.md), select **Checker 2D** and **Lerp**, leaving the UV, Float, colors and Surface Output outside. Press **Ctrl+G**. Press **F2**, type `Tile Pattern` and press **Enter**.
+## Make a group
 
-Every wire that crossed the selection boundary now passes through a socket on the group. The colors, UV and scale enter on the left. The mixed color leaves on the right. If several nodes used the same outside value, they share one input.
+1. Select a few connected nodes and press **Ctrl+G**. Leave the graph output outside.
+2. Press **F2** to name the group. Use **Description** in Properties to explain what it does.
+3. Double-click the group or press **Alt+Down**. Wires that crossed the selection boundary have become sockets.
+4. Press **Alt+Up** to return. In nested groups, click a name in the toolbar to jump directly to that level.
 
-Double-click the group or select it and press **Alt+Down**. Read the graph from left to right.
+For example, select just **Checker 2D** and **Lerp** in the [checker graph](/rendering/shader-graph/getting-started.md). The UV, scale and colors come in from the left. The mixed color comes out on the right.
 
-![Inside Copper Finish, one Patina input feeds three nodes. Group Output returns Base Color, Roughness and Metalness.](../images/group.png)
+## Choose the inputs and outputs
 
-- **Group Input** supplies values from the parent. Its sockets face right because the nodes inside read from them.
-- **Group Output** collects the results. Its sockets face left because the nodes inside feed them.
-
-Press **Alt+Up** or click the parent in the toolbar to leave. Each level remembers its own view and selection while you work.
-
-## Change the sockets
-
-Select the group from outside, or click empty space inside it. **Properties** lists the inputs and outputs.
+Inside the group, click empty space for its Properties. You can also select the group from outside.
 
 | Task | How |
 |---|---|
-| Give a socket a useful name | Edit its name in Properties. For example, name a vector's W component **Coverage** if that's what it means. Clear the name to restore the automatic label. |
-| Expose a value | Inside the group, drag **Add Input** to an unwired input on a node. You can also use **Add Input** in Properties. |
-| Feed several nodes from one input | Drag an existing Group Input socket to another free input. Alt+click a destination to remove just that branch. |
-| Return another result | Drag a node output to **Add Output** on Group Output, or use Properties. |
-| Change the source of a result | Drag the existing Group Output socket to a different node output. Use the swap button in Properties to replace a socket. |
-| Remove a socket | Disconnect its outside wires first, then remove the pin in Properties. |
+| Expose a control | Drag **Add Input** on Group Input to an unwired input on a child node. Or choose **Add Input** in Properties. |
+| Drive several values together | Drag an existing Group Input socket to another free input. In Copper Finish, one mask changes three channels. Alt+click a child input to disconnect just that branch. |
+| Return a value | Drag a child output to **Add Output** on Group Output. Double-click the new socket to preview it. |
+| Rename a socket | Edit its label in Properties. Give a channel like W a useful name such as **Coverage**. Clear the label to restore the suggested name. |
+| Reorder sockets | Drag the grip beside a socket. Its wires follow. |
+| Replace the source | Drag a Group Output pin to another output, or use the swap button in Properties. |
+| Remove a socket | Disconnect its outside wires first, then remove it in Properties. |
 
-To check a mask in isolation, double-click its socket on **Group Output**. Choose **Graph output** in Preview to see the final material again.
+## Reuse or unpack
 
-## Unpack a group
+Copies of a group in the same document share their internal nodes and interface. Edit one and the others update. Each copy keeps its own outside wires. Pasting into a different graph makes a separate copy.
 
-Select the group and press **Ctrl+Shift+G**. The contents return to the parent level. To leave the nodes visible and simply explain them, select them and press **Shift+C** to add a comment frame.
+Press **Ctrl+Shift+G** to unpack the selected group. To share future changes across graphs, [extract a function](/rendering/shader-graph/custom-nodes/creating-a-subgraph.md).

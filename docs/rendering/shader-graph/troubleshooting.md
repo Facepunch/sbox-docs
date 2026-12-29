@@ -2,7 +2,7 @@
 title: "Troubleshooting"
 icon: "🩺"
 created: 2026-12-16
-updated: 2026-12-16
+updated: 2026-12-29
 ---
 
 # Troubleshooting
@@ -16,7 +16,11 @@ Click a problem to jump to its node and socket, even inside a group. Hover over 
 | Symptom | What to check |
 |---|---|
 | A node is missing from the picker | Try opening the picker on empty canvas. Dragging from a socket limits the results to compatible operations. Some nodes require a mesh or access to the scene image. |
+| A function is missing from Add Node | Save the function under Assets. Press Shift+A on empty canvas. A search started from a wire filters the choices. Check the function’s Name and Menu Category. |
+| A function call lost its asset | Right-click the node and choose **Relocate Function**. Check its inputs and outputs before saving. |
+| A folded input seems to have disappeared | Expand the heading or hold the wire over it. Existing wires connect to the heading while folded. |
 | A wire won't connect | Read the status bar. Check the direction and type. **Texture** carries an image and **Result** carries sampled values. Check for a loop back into the same operation. |
+| Light Info or Shaded Color fails | Choose Advanced and preview Graph output. Keep [Per Light and Composite Lighting](/rendering/shader-graph/properties.md#customize-lighting) separate, including inside functions. |
 | Position Offset rejects a branch | Trace every upstream node. Screen derivatives and other pixel-only operations cannot run for vertices. |
 | The preview stopped changing | Select **Graph output**, stop comparing, check **Auto compile** and press **Refresh**. Then open Graph Problems. |
 | The result is black or uniform | Double-click outputs starting at the source. Check texture paths, UV scale, multiplication by zero and whether you're inspecting a single channel. |
@@ -25,6 +29,7 @@ Click a problem to jump to its node and socket, even inside a group. Hover over 
 | Two parameters collide | Check binding keys in the Blackboard. Spaces and punctuation can disappear when the shader name is formed. |
 | A function ignores a changed default | Check for a wire or a local override on the call. Both take precedence. |
 | Extraction is unavailable | Keep graph outputs, public inputs, parameter declarations and their references outside the selection. Select an operation with an output. |
+| The material Inspector says Missing Shader | Check the shader path and save the graph again. If both files are directly under Assets, try **Save As** in `Assets/materials` and create a material there. |
 | The generated shader is out of date | Save the function and graph together. Check the log for externally modified shaders before resaving. |
 | A dock has disappeared | Choose **View > Restore Default Layout**. |
 
