@@ -2,7 +2,7 @@
 title: "Network Visibility"
 icon: "👁️"
 created: 2025-11-14
-updated: 2026-07-28
+updated: 2026-12-29
 ---
 
 # Network Visibility & Culling
@@ -16,7 +16,7 @@ By default, **all networked objects always transmit to all Connections**, unless
 
 ## Always Transmit
 
-Every networked object has flag called **Always Transmit**.
+Every networked object has a flag called **Always Transmit**.
 
 * **Default:** `AlwaysTransmit = true`
 * When `true`, the object **never** gets culled and is visible to every player.
@@ -30,7 +30,9 @@ This is the simple default for beginners, but for larger or more complex games, 
 
 You can take control of visibility by attaching a `Component` to the **root GameObject** of a networked object that implements `Component.INetworkVisible`.
 
-Only the **owner** of a networked object decides visibility for each connection.
+The **owner** of a networked object (or the host, if it has no owner) decides which connections it's hidden for. The host also runs this check on objects owned by clients, to decide what a joining player gets and who to send `FromHost` properties to. Only use things both of them know, like synced properties, so they give the same answer.
+
+On a dedicated server, clients don't know where other players are looking from. If a client owns the object, PVS or a `Connection.DistanceSquared` check will hide it from the other players.
 
 ```csharp
 
@@ -45,9 +47,11 @@ public class MyVisibilityComponent : Component, INetworkVisible
 ```
 
 :::info
-Objects aren't culled the instant `IsVisibleToConnection` returns false. There's a **2 second cull delay** - a connection has to be continuously invisible for that long before it actually stops receiving updates. If visibility flips back to true at any point during those 2 seconds, the timer resets and the object is never culled.
+`IsVisibleToConnection` is checked every network update, and changes apply right away in both directions. If your check can flip back and forth quickly, like a distance check right at the edge, add your own delay before returning false.
+:::
 
-This avoids needlessly toggling network updates on and off for connections that are only briefly or intermittently out of view. Becoming visible again isn't delayed - a culled connection starts receiving updates again as soon as `IsVisibleToConnection` returns true.
+:::warning
+If a client owns the object, the host can be culled too, which turns the object off on the host. Return true when `connection.IsHost` is true if the host still needs it.
 :::
 
 ### IsVisibleToConnection Parameters
@@ -77,7 +81,8 @@ On the client, being active always follows the hierarchy. A child under a culled
 If **no** component implementing `INetworkVisible` exists on the root GameObject *and* the map is a **Hammer map** with VIS compiled:
 
 * The engine automatically falls back to **PVS (Potentially Visible Set)**.
-* Visibility is determined using Hammer's visibility data, checked against where the player can see from.
+* Visibility is determined using Hammer's visibility data, checked against the position of the player's main camera.
+* Unlike `INetworkVisible`, there's a **2 second cull delay**. An object has to be out of view for that long before it's culled. Becoming visible again isn't delayed.
 
 This is an ideal default for static world objects on Hammer maps.
 
