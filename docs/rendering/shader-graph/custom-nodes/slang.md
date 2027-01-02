@@ -2,7 +2,7 @@
 title: "Custom Slang"
 icon: "💻"
 created: 2026-12-16
-updated: 2026-12-29
+updated: 2027-01-01
 ---
 
 # Custom Slang
@@ -14,7 +14,7 @@ Use **Custom Slang** for a calculation that's easier to write than wire. The fun
 Press **Shift+A**, add **Custom Slang** and replace its example with this function.
 
 ```hlsl
-float Stripes( float2 UV, float Count )
+float Stripes( float2 UV, int Count )
 {
     return step( 0.5, frac( UV.x * Count ) );
 }
@@ -28,13 +28,13 @@ To color the stripes, use the result as **Factor** on **Mix Color**. To control 
 
 ## Choose inputs and outputs
 
-- Use `float`, `float2`, `float3`, `float4` or `bool` as inputs. For a texture, use `Texture2D`, `TextureCube`, `Texture3D` or `Texture2DArray` and connect the matching **Texture** socket.
-- For one result, return `float` through `float4`. For named outputs, return `void` and write each `out` value. Disconnect a wire before removing its argument.
+- Use `int`, `int2`, `int3`, `float`, `float2`, `float3`, `float4` or `bool` as inputs. For a texture, use `Texture2D`, `Texture3D`, `TextureCube` or `Texture2DArray` and connect the matching **Texture** socket.
+- For one result, return `int` through `int3`, `float` through `float4` or `bool`. For named outputs, return `void` and write each `out` value. Disconnect a wire before removing its argument.
 
 For example, this version gives you the mask and its inverse.
 
 ```hlsl
-void StripeMasks( float2 UV, float Count, out float Light, out float Dark )
+void StripeMasks( float2 UV, int Count, out float Light, out float Dark )
 {
     Light = step( 0.5, frac( UV.x * Count ) );
     Dark = 1.0 - Light;
